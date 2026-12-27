@@ -410,7 +410,7 @@ test "redex inference types trailing arguments in the outer context" {
 }
 
 ///|
-test "redex inference renames a parameter that is free in several trailing arguments" {
+test "redex inference keeps free variables in trailing arguments in scope" {
   // Γ = x : B, f : B -> A -> B ⊢ (λx. λg. λz. g z x) c f x : B   with c : A
   let a = base("A")
   let b = base("B")
@@ -605,7 +605,7 @@ test "typed eta long nbe accepts mixed flat and nested spines" {
 }
 
 ///|
-test "typed eta long nbe renames a curried redex parameter apart from outer arguments" {
+test "typed eta long nbe keeps outer arguments in scope across a curried redex" {
   // Γ = x : B ⊢ (λx. (λy. λz. z) x) () x : B — the trailing x is the outer x
   let b = base("B")
   let sig = @stlc.Signature::empty()
@@ -618,7 +618,7 @@ test "typed eta long nbe renames a curried redex parameter apart from outer argu
     @stlc.normalize_eta_long(sig, ctx, term, @stlc.Ty::Unit) ==
     Err(@stlc.TypeError::TypeMismatch(expected=@stlc.Ty::Unit, actual=b)),
   )
-  // the inner parameter y is also renamed apart from the outer x
+  // Even two nested parameters named x leave the trailing x in its original scope.
   let inner_y = app(lam("x", lam("z", tm_var("z"))), tm_var("x"))
   let term_y = app(app(lam("x", inner_y), unit_term()), tm_var("x"))
   assert_nbe_agrees_with_check(sig, ctx, term_y, b, tm_var("x"))
@@ -764,9 +764,9 @@ test "checking mode accepts nested redexes whose result is a lambda" {
 }
 
 ///|
-test "checking mode renames a redex parameter apart from trailing arguments" {
+test "checking mode keeps the redex parameter local to its body" {
   // Γ = x : B ⊢ (λx. λy. λz. y) () x ⇐ A -> B   (the issue #1 shape, checked)
-  // without the renaming the trailing x would be typed as the parameter, Unit
+  // Checking the trailing x in the body context would give it type Unit.
   let a = base("A")
   let b = base("B")
   let sig = @stlc.Signature::empty()
@@ -913,6 +913,28 @@ test "checking mode needs every argument given to a lambda head to be inferable"
       Err(@stlc.TypeError::CannotInferLambda),
     )
   }
+}
+
+///|
+test "trailing closures and nested redexes extend their own scope" {
+  let a = base("A")
+  let ctx = @stlc.TypeContext::empty().extend_with(@core.Name::new("x"), a)
+  let sig = @stlc.Signature::empty().extend_with(
+    @core.Name::new("h"),
+    Arrow(Arrow(a, a), a),
+  )
+  // The lambda in the trailing argument binds z at level 1, which is
+  // already occupied by the redex's x in the environment of the head.
+  let head = app(lam("x", con("h")), unit_term())
+  let normal = app(con("h"), lam("x_1", tm_var("x_1")))
+  assert_eq(
+    @stlc.normalize_eta_long(sig, ctx, app(head, lam("z", tm_var("z"))), a),
+    Ok(normal),
+  )
+  // A redex argument in the same position must likewise bind its own z.
+  let nested = app(lam("z", tm_var("z")), tm_var("x"))
+  let term = spine(lam("x", lam("y", tm_var("y"))), [unit_term(), nested])
+  assert_eq(@stlc.normalize_eta_long(sig, ctx, term, a), Ok(tm_var("x")))
 }
 
 ///|

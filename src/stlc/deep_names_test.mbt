@@ -51,7 +51,7 @@ test "readback fresh-name cursor agrees with core fresh_name" {
   for _ in 0..<8 {
     let next = @core.fresh_name(hint, used)
     expected.push(next)
-    used = used.add(next)
+    used = used.insert(next)
   }
   let mut normal = match
     @stlc.normalize_eta_long(@stlc.Signature::empty(), ctx, tm_var("f"), ty) {

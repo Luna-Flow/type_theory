@@ -171,7 +171,7 @@ fn[T] collect_free_names(term : DbTerm[T]) -> Set[@core.Name] {
   while pending.pop() is Some(current) {
     match current {
       Value(_) | Bound(_) => ()
-      Free(name) => names.add(name)
+      Free(name) => names.insert(name)
       Apply(head, arguments) => {
         pending.push(head)
         for argument in arguments {
@@ -241,6 +241,16 @@ pub fn[T] to_named(term : DbTerm[T]) -> Result[@syntax.Term[T], ScopeError] {
 ///|
 /// Validates that every bound index refers to an enclosing binder.
 pub fn[T] validate(term : DbTerm[T]) -> Result[Unit, ScopeError] {
+  check_indices(term, fn(index, depth) { Err(UnboundIndex(index~, depth~)) })
+}
+
+///|
+/// Reject negative indices and check free indices in traversal order without
+/// rebuilding the term. An argument to instantiate may have free indices.
+fn[T] check_indices(
+  term : DbTerm[T],
+  check_free : (Int32, Int32) -> Result[Unit, ScopeError],
+) -> Result[Unit, ScopeError] {
   let pending : Array[(DbTerm[T], Int32)] = [(term, 0)]
   while pending.pop() is Some((current, depth)) {
     match current {
@@ -249,7 +259,9 @@ pub fn[T] validate(term : DbTerm[T]) -> Result[Unit, ScopeError] {
         if index < 0 {
           return Err(NegativeIndex(index~))
         } else if index >= depth {
-          return Err(UnboundIndex(index~, depth~))
+          if check_free(index, depth) is Err(error) {
+            return Err(error)
+          }
         }
       Apply(head, arguments) => {
         for i = arguments.length() - 1; i >= 0; i = i - 1 {
@@ -311,6 +323,17 @@ pub fn[T] shift(
   if cutoff < 0 {
     return Err(NegativeCutoff(cutoff~))
   }
+  match term {
+    Value(_) | Free(_) => return Ok(term)
+    _ => ()
+  }
+  if delta == 0 {
+    // Negative indices are still errors, even when no index moves.
+    return match check_indices(term, fn(_, _) { Ok(()) }) {
+      Ok(_) => Ok(term)
+      Err(error) => Err(error)
+    }
+  }
   map_indices(term, fn(index, depth) {
     if index < 0 {
       return Err(NegativeIndex(index~))
@@ -340,15 +363,53 @@ pub fn[T] substitute_bound(
   if index < 0 {
     return Err(NegativeIndex(index~))
   }
+  replace_index(term, index, remove_binder=false, fn(depth) {
+    shift(replacement, depth, 0)
+  })
+}
+
+///|
+/// Occurrences at the same depth need the same shifted term. Compute it
+/// only at the first occurrence, preserving the order of substitution errors.
+/// Opening a binder also lowers references past it in this same traversal.
+fn[T] replace_index(
+  term : DbTerm[T],
+  index : Int32,
+  remove_binder~ : Bool,
+  replacement_at : (Int32) -> Result[DbTerm[T], ScopeError],
+) -> Result[DbTerm[T], ScopeError] {
+  // Most bodies use their argument at just one depth. Only allocate a
+  // table on encountering a second depth.
+  let mut first = None
+  let mut others : Map[Int32, DbTerm[T]]? = None
   map_indices(term, fn(current, depth) {
     if current < 0 {
       return Err(NegativeIndex(index=current))
     }
-    if current == index + depth {
-      shift(replacement, depth, 0)
-    } else {
-      Ok(Bound(current))
+    let target = index + depth
+    if remove_binder && current > target {
+      return Ok(Bound(current - 1))
     }
+    if current != target {
+      return Ok(Bound(current))
+    }
+    if first is Some((d, value)) && depth == d {
+      return Ok(value)
+    }
+    if others is Some(cache) && cache.get(depth) is Some(result) {
+      return Ok(result)
+    }
+    let result = replacement_at(depth)
+    if result is Ok(value) {
+      if first is None {
+        first = Some((depth, value))
+      } else if others is Some(cache) {
+        cache.set(depth, value)
+      } else {
+        others = Some(Map([(depth, value)]))
+      }
+    }
+    result
   })
 }
 
@@ -358,12 +419,46 @@ pub fn[T] instantiate(
   body : DbTerm[T],
   argument : DbTerm[T],
 ) -> Result[DbTerm[T], ScopeError] {
-  match shift(argument, 1, 0) {
+  // The initial lift is checked even if the body never uses its argument.
+  let mut closed = true
+  let checked = check_indices(argument, fn(index, cutoff) {
+    closed = false
+    if index + 1 < 0 {
+      Err(NegativeShift(index~, delta=1, cutoff~))
+    } else {
+      Ok(())
+    }
+  })
+  match checked {
     Err(error) => Err(error)
-    Ok(lifted_argument) =>
-      match substitute_bound(body, 0, lifted_argument) {
-        Err(error) => Err(error)
-        Ok(substituted) => shift(substituted, -1, 0)
-      }
+    Ok(_) => instantiate_checked(body, argument, closed~)
   }
+}
+
+///|
+/// At depth d, lifting the argument by 1, shifting by d and lowering by 1
+/// has net effect +d on its free indices. Keep the intermediate overflow
+/// check, including the index and cutoff the separate shifts would report.
+fn[T] instantiate_checked(
+  body : DbTerm[T],
+  argument : DbTerm[T],
+  closed~ : Bool,
+) -> Result[DbTerm[T], ScopeError] {
+  if body is Bound(0) {
+    return Ok(argument)
+  }
+  replace_index(body, 0, remove_binder=true, fn(depth) {
+    if closed || depth == 0 {
+      return Ok(argument)
+    }
+    map_indices(argument, fn(index, cutoff) {
+      if index < cutoff {
+        Ok(Bound(index))
+      } else if index + 1 + depth < 0 {
+        Err(NegativeShift(index=index + 1, delta=depth, cutoff~))
+      } else {
+        Ok(Bound(index + depth))
+      }
+    })
+  })
 }

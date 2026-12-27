@@ -14,6 +14,11 @@ pub(all) enum Ty {
 /// Pairs are compared left to right, and a pair of physically equal types is
 /// equal without being traversed.
 pub impl Eq for Ty with fn equal(self, other) {
+  // Inferred and expected types often share a signature or context entry.
+  // Avoid allocating the work stack when the root already matches.
+  if physical_equal(self, other) {
+    return true
+  }
   let pending = [(self, other)]
   while pending.pop() is Some((left, right)) {
     if physical_equal(left, right) {

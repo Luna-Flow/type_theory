@@ -28,22 +28,22 @@ pub extend Name with Eq::{not_equal}
 ///|
 #deprecated("Use `<` instead", skip_current_package=true)
 #doc(hidden)
-pub extend Name with Compare::{op_lt}
+pub extend Name with Compare::{lt as op_lt}
 
 ///|
 #deprecated("Use `<=` instead", skip_current_package=true)
 #doc(hidden)
-pub extend Name with Compare::{op_le}
+pub extend Name with Compare::{le as op_le}
 
 ///|
 #deprecated("Use `>` instead", skip_current_package=true)
 #doc(hidden)
-pub extend Name with Compare::{op_gt}
+pub extend Name with Compare::{gt as op_gt}
 
 ///|
 #deprecated("Use `>=` instead", skip_current_package=true)
 #doc(hidden)
-pub extend Name with Compare::{op_ge}
+pub extend Name with Compare::{ge as op_ge}
 
 ///|
 #deprecated("Use `Hash::hash_combine` via the trait instead", skip_current_package=true)

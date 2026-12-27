@@ -41,6 +41,59 @@ test "binder instantiation uses standard shifting" {
 }
 
 ///|
+test "instantiation agrees with lift, substitute, lower on open and invalid terms" {
+  let terms : Array[@debruijn.DbTerm[Int32]] = [
+    Value(7),
+    Free(@core.Name::new("x")),
+    Bound(-1),
+    Bound(0),
+    Bound(1),
+    Bound(2),
+    Bound(2147483646),
+    Bound(2147483647),
+    Bind(Apply(Bound(0), [Bound(1), Bound(1), Bound(2)])),
+    Bind(Bind(Apply(Bound(2), [Bound(3), Bound(1)]))),
+    Apply(Bound(0), [Bind(Bound(1)), Bound(0), Bound(-2)]),
+    Apply(Bound(-2), [Bound(0)]),
+  ]
+  for argument in terms {
+    for body in terms {
+      let expected = match @debruijn.shift(argument, 1, 0) {
+        Err(error) => Err(error)
+        Ok(lifted) =>
+          match @debruijn.substitute_bound(body, 0, lifted) {
+            Err(error) => Err(error)
+            Ok(result) => @debruijn.shift(result, -1, 0)
+          }
+      }
+      assert_eq(@debruijn.instantiate(body, argument), expected)
+    }
+  }
+}
+
+///|
+test "substitution shifts by occurrence depth and only checks used replacements" {
+  let body : @debruijn.DbTerm[Int32] = Apply(Bound(1), [
+    Bind(Bound(2)),
+    Bind(Bind(Bound(3))),
+    Bound(0),
+    Bound(1),
+  ])
+  let expected : @debruijn.DbTerm[Int32] = Apply(Bound(3), [
+    Bind(Bound(4)),
+    Bind(Bind(Bound(5))),
+    Bound(0),
+    Bound(3),
+  ])
+  assert_eq(@debruijn.substitute_bound(body, 1, Bound(3)), Ok(expected))
+  assert_eq(@debruijn.substitute_bound(body, 2, Bound(-1)), Ok(body))
+  assert_eq(
+    @debruijn.substitute_bound(body, 1, Bound(-1)),
+    Err(NegativeIndex(index=-1)),
+  )
+}
+
+///|
 test "single step records the beta redex path" {
   let redex : @debruijn.DbTerm[Int32] = Apply(Bind(Bound(0)), [Value(7)])
   let term : @debruijn.DbTerm[Int32] = Bind(

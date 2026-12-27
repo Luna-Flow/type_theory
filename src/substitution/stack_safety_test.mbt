@@ -177,6 +177,21 @@ test "deep terms: substitution freshens a capturing binder" {
 }
 
 ///|
+test "deep terms: every binder captures the replacement" {
+  let x = @core.Name::new("x")
+  let y = @core.Name::new("y")
+  let y1 = @core.Name::new("y_1")
+  let mut term : @syntax.Term[Int32] = Variable(x)
+  let mut expected : @syntax.Term[Int32] = Variable(y)
+  for _ in 0..<DEEP_DEPTH {
+    term = Bind(y, Apply(Variable(y), [term]))
+    expected = Bind(y1, Apply(Variable(y1), [expected]))
+  }
+  let sub = @substitution.Substitution::singleton(x, @syntax.Term::Variable(y))
+  assert_true(sub.apply(term) == expected)
+}
+
+///|
 test "deep terms: deep replacements" {
   let x = @core.Name::new("x")
   let w = @core.Name::new("w")

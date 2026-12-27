@@ -30,6 +30,33 @@ test "substitution composition agrees with sequential application" {
 }
 
 ///|
+test "composition restores scope and retains entry order across overlaps" {
+  let x = @core.Name::new("x")
+  let y = @core.Name::new("y")
+  let z = @core.Name::new("z")
+  let w = @core.Name::new("w")
+  let shadow : @syntax.Term[Int32] = Bind(x, Variable(x))
+  let capture : @syntax.Term[Int32] = Bind(y, Apply(Variable(x), [Variable(y)]))
+  let first = @substitution.Substitution::singleton(z, shadow)
+    .set(x, capture)
+    .set(w, Variable(x))
+  let second : @substitution.Substitution[Int32] = @substitution.Substitution::singleton(
+    x,
+    Variable(y),
+  ).set(y, Value(1))
+  let result = first.then(second)
+  assert_eq(result.to_array(), [
+    (z, shadow),
+    (x, second.apply(capture)),
+    (w, Variable(y)),
+    (y, Value(1)),
+  ])
+  let empty = @substitution.Substitution::empty()
+  assert_eq(empty.then(first).to_array(), first.to_array())
+  assert_eq(first.then(empty).to_array(), first.to_array())
+}
+
+///|
 test "renaming embeds into substitution" {
   let x = @core.Name::new("x")
   let y = @core.Name::new("y")
@@ -98,6 +125,61 @@ test "fresh binders avoid the substitution domain" {
     ]),
   )
   assert_true(substitution.apply(term) == expected)
+}
+
+///|
+test "outer renamings, shadowed entries and shared siblings stay local" {
+  let x = @core.Name::new("x")
+  let y = @core.Name::new("y")
+  let y1 = @core.Name::new("y_1")
+  let y2 = @core.Name::new("y_2")
+  let y11 = @core.Name::new("y_1_1")
+  let z = @core.Name::new("z")
+  let sub : @substitution.Substitution[Int32] = @substitution.Substitution::singleton(
+    x,
+    Variable(y1),
+  ).set(z, Variable(y))
+  let shared : @syntax.Term[Int32] = Bind(
+    y,
+    Apply(Variable(y1), [Variable(z), Variable(y)]),
+  )
+  let term : @syntax.Term[Int32] = Bind(
+    y1,
+    Apply(Variable(x), [Bind(x, shared), shared, Variable(y1)]),
+  )
+  // Inside Bind(x, ...), y_1 is no longer in the active range and the
+  // outer binder has already been renamed to y_1_1. The next sibling
+  // restores the entry for x, making y_1 unavailable again.
+  let expected : @syntax.Term[Int32] = Bind(
+    y11,
+    Apply(Variable(y1), [
+      Bind(x, Bind(y1, Apply(Variable(y11), [Variable(y), Variable(y1)]))),
+      Bind(y2, Apply(Variable(y11), [Variable(y), Variable(y2)])),
+      Variable(y11),
+    ]),
+  )
+  assert_eq(sub.apply(term), expected)
+}
+
+///|
+test "a shadowing binder suspends and restores an outer fresh name" {
+  let x = @core.Name::new("x")
+  let y = @core.Name::new("y")
+  let y1 = @core.Name::new("y_1")
+  let term : @syntax.Term[Int32] = Bind(
+    y,
+    Apply(Bind(y, Variable(y)), [Bind(x, Variable(x)), Variable(y), Variable(x)]),
+  )
+  let expected : @syntax.Term[Int32] = Bind(
+    y1,
+    Apply(Bind(y, Variable(y)), [
+      Bind(x, Variable(x)),
+      Variable(y1),
+      Variable(y),
+    ]),
+  )
+  let sub = @substitution.Substitution::singleton(x, @syntax.Term::Variable(y))
+  assert_eq(sub.apply(term), expected)
 }
 
 ///|

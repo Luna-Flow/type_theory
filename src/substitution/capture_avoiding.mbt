@@ -18,101 +18,319 @@
 // depth is constant in the nesting depth of both the term and the
 // replacements.
 //
-// The capture test is the old one, decided in a cheaper order: the free
-// variables of each replacement are computed once per call instead of once
-// per binder, and the free variables of the body only when some replacement
-// in scope mentions the binder. The boolean is the same, so the result is.
+// Bound occurrences are renamed as we visit them. We never traverse an
+// inserted replacement or rebuild the body separately for each freshening.
 
 ///|
-/// A substitution entry in scope, with the free variables of its
-/// replacement.
-priv struct Pending[N] {
-  name : @core.Name
-  replacement : N
-  replacement_free : @hashset.HashSet[@core.Name]
+/// A body mentions the union of its free variables and its binder names.
+/// Keeping them separate lets us apply outer renamings to free names only.
+priv struct BodyNames {
+  free : @hashset.HashSet[@core.Name]
+  binders : @hashset.HashSet[@core.Name]
 }
 
 ///|
-/// A pending step of `substitute`.
-priv enum SubstituteTask[N] {
-  /// Substitute into a node with the entries in scope and push the result.
-  Visit(N, Array[Pending[N]])
-  /// Pop the substituted head and `arity` substituted arguments (pushed in
-  /// this order) and push their application.
-  BuildApply(Int32)
-  /// Pop the substituted body and push it under a binder of this name.
-  BuildBind(@core.Name)
+priv enum NameTask[N] {
+  Collect(N)
+  LeaveBinder(@core.Name, BodyNames)
 }
 
 ///|
-fn[N] without_name(
-  scope : Array[Pending[N]],
+/// Visit siblings right to left, recording binder bodies on exit. Popping
+/// the summaries then gives exactly the binder order of the substitution
+/// (pre-order, left to right), even for shared subtrees. Application nodes
+/// need no frame because their children's names are simply unioned.
+fn[N : @syntax.BindingSyntax] collect_body_names(
+  body : N,
+  nested : Array[BodyNames],
+) -> BodyNames {
+  let tasks : Array[NameTask[N]] = [Collect(body)]
+  let mut free = @hashset.HashSet::empty()
+  let mut binders = @hashset.HashSet::empty()
+  while tasks.pop() is Some(task) {
+    match task {
+      Collect(node) =>
+        match @syntax.BindingSyntax::project(node) {
+          Opaque => ()
+          Variable(name) => free = free.insert(name)
+          Apply(head, arguments) => {
+            tasks.push(Collect(head))
+            for argument in arguments {
+              tasks.push(Collect(argument))
+            }
+          }
+          Bind(name, inner) => {
+            tasks.push(LeaveBinder(name, { free, binders, }))
+            tasks.push(Collect(inner))
+            free = @hashset.HashSet::empty()
+            binders = @hashset.HashSet::empty()
+          }
+        }
+      LeaveBinder(name, outer) => {
+        nested.push({ free, binders, })
+        free = outer.free.union(free.remove(name))
+        binders = outer.binders.union(binders.insert(name))
+      }
+    }
+  }
+  { free, binders, }
+}
+
+///|
+/// Outer renamings act simultaneously on the free names of this body.
+/// An old name can still occur as a binder inside it.
+fn BodyNames::after_renaming(
+  self : BodyNames,
+  renamed : @hashmap.HashMap[@core.Name, @core.Name],
+) -> @hashset.HashSet[@core.Name] {
+  let mut free = self.free
+  let mut bound = self.binders
+  for from, to_ in renamed {
+    if self.free.contains(from) {
+      free = free.remove(from)
+      bound = bound.insert(to_)
+    }
+  }
+  free.union(bound)
+}
+
+///|
+/// Index replacement free variables by the binder that could capture them.
+/// Constructed only on reaching a binder with an active substitution.
+fn[N : @syntax.BindingSyntax] capture_sources(
+  entries : Array[(@core.Name, N)],
+) -> Map[@core.Name, Array[@core.Name]] {
+  let sources : Map[@core.Name, Array[@core.Name]] = Map([])
+  for (source, replacement) in entries {
+    for name in @syntax.generic_free_variables(replacement) {
+      match sources.get(name) {
+        Some(names) => names.push(source)
+        None => sources.set(name, [source])
+      }
+    }
+  }
+  sources
+}
+
+///|
+/// Local to one call of apply or then. The reverse index covers all entries, while
+/// the active map and its cached support follow the current lexical scope.
+priv struct Scope[N] {
+  entries : Array[(@core.Name, N)]
+  // A singleton (the beta rule) needs neither a lookup table nor a reverse
+  // index. Its only entry is either visible or hidden by a binder.
+  active : Map[@core.Name, N]?
+  mut single : N?
+  mut single_free : @hashset.HashSet[@core.Name]?
+  mut renamed : @hashmap.HashMap[@core.Name, @core.Name]
+  nested : Array[BodyNames]
+  mut sources : Map[@core.Name, Array[@core.Name]]?
+  mut support : @hashset.HashSet[@core.Name]?
+}
+
+///|
+fn[N : @syntax.BindingSyntax] Scope::active_names(
+  self : Scope[N],
+) -> @hashset.HashSet[@core.Name] {
+  if self.support is Some(names) {
+    return names
+  }
+  let mut used = @hashset.HashSet::empty()
+  if self.active is Some(active) {
+    for source, replacement in active {
+      used = used.insert(source).union(@syntax.generic_all_names(replacement))
+    }
+  } else {
+    let (source, replacement) = self.entries[0]
+    used = @syntax.generic_all_names(replacement).insert(source)
+  }
+  self.support = Some(used)
+  used
+}
+
+///|
+/// The new binder already shadows both a substitution and an outer
+/// renaming of the same name. Consume one summary per binder, even when
+/// the binder cannot capture anything.
+fn[N : @syntax.BindingSyntax] Scope::binder_name(
+  self : Scope[N],
   name : @core.Name,
-) -> Array[Pending[N]] {
-  scope.filter(fn(entry) { entry.name != name })
+  body : N,
+) -> @core.Name {
+  let cached = self.nested.pop()
+  let candidates = match self.active {
+    None => {
+      guard self.single is Some(replacement) else { return name }
+      let free = match self.single_free {
+        Some(free) => free
+        None => {
+          let free = @syntax.generic_free_variables(replacement)
+          self.single_free = Some(free)
+          free
+        }
+      }
+      if !free.contains(name) {
+        return name
+      }
+      [self.entries[0].0]
+    }
+    Some(active) => {
+      if active.is_empty() {
+        return name
+      }
+      let sources = match self.sources {
+        Some(index) => index
+        None => {
+          let index = capture_sources(self.entries)
+          self.sources = Some(index)
+          index
+        }
+      }
+      guard sources.get(name) is Some(candidates) else { return name }
+      candidates
+    }
+  }
+  let names = match cached {
+    Some(names) => names
+    None => collect_body_names(body, self.nested)
+  }
+  // Fresh outer names cannot be active substitution sources, so the
+  // original free set suffices for the capture test. Freshening itself
+  // needs the names after applying outer renamings.
+  for source in candidates {
+    if self.active is Some(active) && !active.contains(source) {
+      continue
+    }
+    if names.free.contains(source) {
+      let used = self.active_names().union(names.after_renaming(self.renamed))
+      return @core.fresh_name(name, used)
+    }
+  }
+  name
 }
 
 ///|
-/// Applies the entries as a simultaneous, one-pass, capture-avoiding
-/// substitution. The entries have pairwise distinct names.
+priv enum SubstituteTask[N] {
+  Visit(N)
+  BuildApply(Int32)
+  // Restore the shadowed substitution and the outer bound renaming on exit.
+  BuildBind(
+    @core.Name,
+    @core.Name,
+    N?,
+    @hashmap.HashMap[@core.Name, @core.Name],
+  )
+}
+
+///|
+/// Simultaneous capture-avoiding substitution. The entries have distinct
+/// source names. A replacement is shared and never substituted into.
 fn[N : @syntax.BindingSyntax] substitute(
   entries : Array[(@core.Name, N)],
   root : N,
 ) -> N {
-  let scope = entries.map(fn(entry) {
-    {
-      name: entry.0,
-      replacement: entry.1,
-      replacement_free: @syntax.generic_free_variables(entry.1),
+  if entries.is_empty() {
+    return root
+  }
+  // In particular, beta reduction of the identity shares its argument
+  // without inspecting it, however large it may be.
+  match @syntax.BindingSyntax::project(root) {
+    Opaque => return root
+    Variable(name) => {
+      for (source, replacement) in entries {
+        if name == source {
+          return replacement
+        }
+      }
+      return root
     }
-  })
-  let tasks : Array[SubstituteTask[N]] = [Visit(root, scope)]
+    _ => ()
+  }
+  Scope::new(entries).apply(root)
+}
+
+///|
+/// Prepare a nonempty substitution once for all the terms in a composition.
+fn[N] Scope::new(entries : Array[(@core.Name, N)]) -> Scope[N] {
+  let single = entries.length() == 1
+  {
+    entries,
+    active: if single {
+      None
+    } else {
+      Some(Map(entries[:]))
+    },
+    single: if single {
+      Some(entries[0].1)
+    } else {
+      None
+    },
+    single_free: None,
+    renamed: @hashmap.HashMap::empty(),
+    nested: [],
+    sources: None,
+    support: None,
+  }
+}
+
+///|
+/// Each BuildBind restores the outer scope. At the end of a traversal
+/// all entries are active again and no renamings or summaries remain.
+fn[N : @syntax.BindingSyntax] Scope::apply(scope : Scope[N], root : N) -> N {
+  let entries = scope.entries
+  let tasks : Array[SubstituteTask[N]] = [Visit(root)]
   let results : Array[N] = []
   while tasks.pop() is Some(task) {
     match task {
-      Visit(node, scope) =>
+      Visit(node) =>
         match @syntax.BindingSyntax::project(node) {
-          @syntax.BindingView::Opaque => results.push(node)
-          @syntax.BindingView::Variable(name) => {
-            let mut result = node
-            for entry in scope {
-              if entry.name == name {
-                result = entry.replacement
-                break
-              }
+          Opaque => results.push(node)
+          Variable(name) =>
+            match scope.renamed.get(name) {
+              Some(fresh) =>
+                results.push(@syntax.BindingSyntax::variable(fresh))
+              None =>
+                if scope.active is Some(active) {
+                  results.push(active.get_or_default(name, node))
+                } else if name == entries[0].0 && scope.single is Some(value) {
+                  results.push(value)
+                } else {
+                  results.push(node)
+                }
             }
-            results.push(result)
-          }
-          @syntax.BindingView::Apply(head, arguments) => {
+          Apply(head, arguments) => {
             tasks.push(BuildApply(arguments.length()))
             for i = arguments.length() - 1; i >= 0; i = i - 1 {
-              tasks.push(Visit(arguments[i], scope))
+              tasks.push(Visit(arguments[i]))
             }
-            tasks.push(Visit(head, scope))
+            tasks.push(Visit(head))
           }
-          @syntax.BindingView::Bind(name, body) => {
-            let under_binder = without_name(scope, name)
-            if captures(under_binder, name, body) {
-              let mut used = @syntax.generic_all_names(body).add(name)
-              for entry in under_binder {
-                used = used
-                  .add(entry.name)
-                  .union(@syntax.generic_all_names(entry.replacement))
+          Bind(name, body) => {
+            let outer = scope.renamed
+            let shadowed = if scope.active is Some(active) {
+              active.remove_and_get(name)
+            } else if entries[0].0 == name {
+              if outer.is_empty() && scope.nested.is_empty() {
+                // The only source is hidden, with no pending renamings.
+                results.push(node)
+                continue
               }
-              let fresh = @core.fresh_name(name, used)
-              match @syntax.generic_alpha_rename_bound(body, name, fresh) {
-                Some(renamed_body) => {
-                  tasks.push(BuildBind(fresh))
-                  tasks.push(
-                    Visit(renamed_body, without_name(under_binder, fresh)),
-                  )
-                }
-                None => abort("fresh name unexpectedly occurs in the body")
-              }
+              let prev = scope.single
+              scope.single = None
+              prev
             } else {
-              tasks.push(BuildBind(name))
-              tasks.push(Visit(body, under_binder))
+              None
             }
+            if shadowed is Some(_) {
+              scope.support = None
+            }
+            scope.renamed = outer.remove(name)
+            let binder = scope.binder_name(name, body)
+            if binder != name {
+              scope.renamed = scope.renamed.insert(name, binder)
+            }
+            tasks.push(BuildBind(name, binder, shadowed, outer))
+            tasks.push(Visit(body))
           }
         }
       BuildApply(arity) => {
@@ -122,30 +340,20 @@ fn[N : @syntax.BindingSyntax] substitute(
         results.truncate(base - 1)
         results.push(@syntax.BindingSyntax::apply(head, arguments))
       }
-      BuildBind(name) => {
-        let body = results[results.length() - 1]
-        results[results.length() - 1] = @syntax.BindingSyntax::bind(name, body)
+      BuildBind(name, binder, shadowed, outer) => {
+        if shadowed is Some(replacement) {
+          if scope.active is Some(active) {
+            active.set(name, replacement)
+          } else {
+            scope.single = Some(replacement)
+          }
+          scope.support = None
+        }
+        scope.renamed = outer
+        let last = results.length() - 1
+        results[last] = @syntax.BindingSyntax::bind(binder, results[last])
       }
     }
   }
   results[0]
-}
-
-///|
-/// Whether a binder `name` over `body` would capture a free variable of a
-/// replacement in scope: some entry whose name occurs free in `body` has
-/// `name` free in its replacement.
-fn[N : @syntax.BindingSyntax] captures(
-  scope : Array[Pending[N]],
-  name : @core.Name,
-  body : N,
-) -> Bool {
-  let candidates = scope.filter(fn(entry) {
-    entry.replacement_free.contains(name)
-  })
-  if candidates.is_empty() {
-    return false
-  }
-  let body_free = @syntax.generic_free_variables(body)
-  candidates.iter().any(fn(entry) { body_free.contains(entry.name) })
 }

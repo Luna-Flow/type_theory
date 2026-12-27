@@ -1,7 +1,6 @@
 ///|
 priv struct Closure {
   environment : Environment
-  parameter : @core.Name
   body : TypedPlan
 }
 
@@ -20,8 +19,7 @@ priv enum Value {
 }
 
 ///|
-/// An evaluation environment: the values of the variables in scope, in binding
-/// order. A later entry shadows an earlier one.
+/// Values in binding order. The checker resolves shadowing to a level.
 ///
 /// Like `TypeContext`, environments extended from one another share their
 /// array (issue #13): `extend_with` pushes onto it when `self` is the longest
@@ -29,45 +27,31 @@ priv enum Value {
 /// environment only reads its first `length` entries. Entering `n` nested
 /// closures therefore takes amortized `O(n)` time instead of `O(n^2)`.
 priv struct Environment {
-  // Lookup key, semantic value, source name to avoid during readback.
-  // Internal capture-avoidance names must not perturb fresh output names.
-  entries : Array[(@core.Name, Value, @core.Name)]
+  entries : Array[Value]
   length : Int32
 }
 
 ///|
-fn Environment::extend_with(
-  self : Environment,
-  name : @core.Name,
-  value : Value,
-  source_name~ : @core.Name = name,
-) -> Environment {
+fn Environment::extend_with(self : Environment, value : Value) -> Environment {
   let entries = if self.entries.length() == self.length {
     self.entries
   } else {
     self.entries[0:self.length].to_owned()
   }
-  entries.push((name, value, source_name))
+  entries.push(value)
   { entries, length: self.length + 1, }
 }
 
 ///|
-fn Environment::lookup(self : Environment, name : @core.Name) -> Value? {
-  for i = self.length - 1; i >= 0; i = i - 1 {
-    if self.entries[i].0 == name {
-      return Some(self.entries[i].1)
-    }
+/// A trailing operand may have been written outside one or more strict
+/// lets. Restrict to its original prefix before evaluating it, including
+/// when the operand itself creates a closure.
+fn Environment::prefix(self : Environment, length : Int32) -> Environment {
+  if length == self.length {
+    self
+  } else {
+    { entries: self.entries, length, }
   }
-  None
-}
-
-///|
-fn Environment::names(self : Environment) -> @hashset.HashSet[@core.Name] {
-  let mut used = @hashset.new()
-  for i in 0..<self.length {
-    used = used.add(self.entries[i].2)
-  }
-  used
 }
 
 ///|
@@ -82,7 +66,7 @@ priv enum EvalControl {
 priv enum EvalFrame {
   PlanFunction(Ty, TypedPlan, Environment)
   PlanOperand(Value, Ty)
-  PlanBinding(@core.Name, @core.Name, TypedPlan, Environment)
+  PlanBinding(TypedPlan, Environment)
 }
 
 ///|
@@ -92,23 +76,20 @@ fn run_evaluation(start : EvalControl) -> Result[Value, TypeError] {
     match control {
       Evaluate(plan, environment) =>
         match plan {
-          PlanValue(Atom::UnitLit, _) => continue Return(VUnit)
-          PlanValue(Atom::Const(name), _) =>
+          PlanValue(Atom::UnitLit) => continue Return(VUnit)
+          PlanValue(Atom::Const(name)) =>
             continue Return(VNeutral(NConst(name)))
-          PlanVariable(name, _) =>
-            match environment.lookup(name) {
-              Some(value) => continue Return(value)
-              None => break Err(TypeError::UnboundVariable(name))
-            }
-          PlanBind(parameter, _, body) =>
-            continue Return(VLam({ environment, parameter, body, }))
-          PlanApply(function, domain, argument, _) => {
-            frames.push(PlanFunction(domain, argument, environment))
+          PlanVariable(level) => continue Return(environment.entries[level])
+          PlanBind(body) => continue Return(VLam({ environment, body, }))
+          PlanApply(function, domain, depth, argument) => {
+            frames.push(
+              PlanFunction(domain, argument, environment.prefix(depth)),
+            )
             continue Evaluate(function, environment)
           }
-          PlanLet(parameter, original, argument, rest, _) => {
-            frames.push(PlanBinding(parameter, original, rest, environment))
-            continue Evaluate(argument, environment)
+          PlanLet(depth, argument, rest) => {
+            frames.push(PlanBinding(rest, environment))
+            continue Evaluate(argument, environment.prefix(depth))
           }
         }
       ApplyValue(function, domain, argument) =>
@@ -116,7 +97,7 @@ fn run_evaluation(start : EvalControl) -> Result[Value, TypeError] {
           VLam(closure) =>
             continue Evaluate(
                 closure.body,
-                closure.environment.extend_with(closure.parameter, argument),
+                closure.environment.extend_with(argument),
               )
           VNeutral(neutral) =>
             continue Return(VNeutral(NApp(neutral, domain, argument)))
@@ -136,11 +117,8 @@ fn run_evaluation(start : EvalControl) -> Result[Value, TypeError] {
           }
           Some(PlanOperand(function, domain)) =>
             continue ApplyValue(function, domain, value)
-          Some(PlanBinding(parameter, original, rest, environment)) =>
-            continue Evaluate(
-                rest,
-                environment.extend_with(parameter, value, source_name=original),
-              )
+          Some(PlanBinding(rest, environment)) =>
+            continue Evaluate(rest, environment.extend_with(value))
         }
     }
   }
@@ -153,15 +131,6 @@ fn apply_value_typed(
   argument : Value,
 ) -> Result[Value, TypeError] {
   run_evaluation(ApplyValue(function, domain, argument))
-}
-
-///|
-fn reflect(ty : Ty, neutral : Neutral) -> Value {
-  match ty {
-    Ty::Arrow(_, _) => VNeutral(neutral)
-    Ty::Base(_) => VNeutral(neutral)
-    Ty::Unit => VNeutral(neutral)
-  }
 }
 
 ///|
@@ -179,7 +148,7 @@ fn reflect(ty : Ty, neutral : Neutral) -> Value {
 /// `names`, so `fresh` starts there and returns the same name as
 /// `@core.fresh_name`. The bound stays true as `names` grows: `fresh` returns
 /// the candidate at some position `p >= skip` and adds it, so every candidate
-/// before `p + 1` is in the new set, and `union` only adds names.
+/// before `p + 1` is in the new set, and the bound holds along each readback path.
 priv struct Used {
   names : @hashset.HashSet[@core.Name]
   skip : Int32
@@ -198,7 +167,7 @@ fn Used::fresh(self : Used, hint : @core.Name) -> (@core.Name, Used) {
     if !self.names.contains(candidate) {
       return (
         candidate,
-        { names: self.names.add(candidate), skip: position + 1, },
+        { names: self.names.insert(candidate), skip: position + 1, },
       )
     }
   }
@@ -207,12 +176,8 @@ fn Used::fresh(self : Used, hint : @core.Name) -> (@core.Name, Used) {
 ///|
 /// The next step of the readback machine.
 priv enum ReadControl {
-  /// `reify(ty, value, used)`: add the names bound in the environment of a
-  /// closure to `used`, then `reify_with_used`.
+  /// Eta-expand at an arrow type, read back a value at a base or unit type.
   Reify(Ty, Value, Used)
-  /// `reify_with_used(ty, value, used)`: eta-expand at an arrow type, read
-  /// back a value of a base or unit type.
-  ReifyWithUsed(Ty, Value, Used)
   /// `quote_neutral(neutral, used)`.
   Quote(Neutral, Used)
   /// Pass a read-back term to the innermost frame.
@@ -244,26 +209,18 @@ fn reify(
   let hint = @core.Name::new("x")
   for control = Reify(ty, value, { names: used, skip: 0, }) {
     match control {
-      Reify(ty, value, used) => {
-        let value_used = match value {
-          VLam(closure) =>
-            { ..used, names: used.names.union(closure.environment.names()), }
-          _ => used
-        }
-        continue ReifyWithUsed(ty, value, value_used)
-      }
-      ReifyWithUsed(Ty::Arrow(domain, codomain), value, used) => {
+      Reify(Ty::Arrow(domain, codomain), value, used) => {
         let (fresh, body_used) = used.fresh(hint)
-        let argument = reflect(domain, NFree(fresh))
+        let argument = VNeutral(NFree(fresh))
         match apply_value_typed(value, domain, argument) {
           Ok(body_value) => {
             frames.push(WrapBind(fresh))
-            continue ReifyWithUsed(codomain, body_value, body_used)
+            continue Reify(codomain, body_value, body_used)
           }
           Err(error) => break Err(error)
         }
       }
-      ReifyWithUsed(Ty::Base(_), value, used) =>
+      Reify(Ty::Base(_), value, used) =>
         match value {
           VNeutral(neutral) => continue Quote(neutral, used)
           VUnit =>
@@ -279,7 +236,7 @@ fn reify(
               ),
             )
         }
-      ReifyWithUsed(Ty::Unit, value, used) =>
+      Reify(Ty::Unit, value, used) =>
         match value {
           VUnit => continue Emit(@syntax.Value(Atom::UnitLit))
           VNeutral(neutral) => continue Quote(neutral, used)
@@ -313,36 +270,29 @@ fn reify(
 }
 
 ///|
-fn context_names(ctx : TypeContext) -> @hashset.HashSet[@core.Name] {
-  let mut used = @hashset.new()
-  for entry in ctx.to_array() {
-    used = used.add(entry.0)
-  }
-  used
-}
-
-///|
-fn initial_environment(ctx : TypeContext) -> Environment {
-  let entries : Array[(@core.Name, Value, @core.Name)] = []
-  for entry in ctx.to_array() {
-    entries.push((entry.0, reflect(entry.1, NFree(entry.0)), entry.0))
-  }
-  { entries, length: entries.length(), }
-}
-
-///|
 pub fn normalize_eta_long(
   sig : Signature,
   ctx : TypeContext,
   term : Term,
   ty : Ty,
 ) -> Result[Term, TypeError] {
-  let plan = match build_typed_plan(sig, CheckPlan(ctx, term, ty)) {
-    Ok(plan) => plan
+  let plan = match
+    build_typed_plan(sig, TermPlan(ctx, term, Some(ty)), record=true) {
+    Ok((_, Some(plan))) => plan
+    Ok((_, None)) =>
+      return Err(TypeError::NormalizationError(message="missing typed plan"))
     Err(error) => return Err(error)
   }
-  let used = @syntax.all_names(term).union(context_names(ctx))
-  match run_evaluation(Evaluate(plan, initial_environment(ctx))) {
+  // All closure bindings come from the source term or the initial context.
+  // Their names are already covered here, including shadowed binders.
+  let mut used = @syntax.all_names(term)
+  let entries = Array::makei(ctx.length, fn(i) {
+    let name = ctx.entries[i].0
+    used = used.insert(name)
+    VNeutral(NFree(name))
+  })
+  let environment : Environment = { entries, length: ctx.length, }
+  match run_evaluation(Evaluate(plan, environment)) {
     Ok(value) => reify(ty, value, used)
     Err(error) => Err(error)
   }

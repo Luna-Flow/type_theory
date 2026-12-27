@@ -128,7 +128,7 @@ pub(all) enum StepResult[T] {
     before~ : @syntax.Term[T],
     after~ : @syntax.Term[T],
     rule~ : RuleName,
-    path~ : ReductionPath
+    path~ : ReductionPath,
   )
 }
 

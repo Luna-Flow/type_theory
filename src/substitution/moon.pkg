@@ -1,5 +1,10 @@
 import {
   "Luna-Flow/type_theory/core",
   "Luna-Flow/type_theory/syntax",
+  "moonbitlang/core/immut/hashmap",
   "moonbitlang/core/immut/hashset",
 }
+
+import {
+  "moonbitlang/core/bench",
+} for "test"

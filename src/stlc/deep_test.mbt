@@ -133,6 +133,27 @@ test "deep terms: long curried spines" {
 }
 
 ///|
+test "deep terms: consecutive redexes keep the last argument in its original scope" {
+  let a = base("A")
+  let sig = @stlc.Signature::empty()
+  let ctx = @stlc.TypeContext::empty().extend_with(@core.Name::new("x"), a)
+  let mut head = lam("y", tm_var("y"))
+  for _ in 0..<DEPTH {
+    head = lam("x", head)
+  }
+  let arguments = Array::make(DEPTH, unit_term())
+  arguments.push(tm_var("x"))
+  let flat = spine(head, arguments)
+  let mut curried = head
+  for arg in arguments {
+    curried = app(curried, arg)
+  }
+  assert_true(@stlc.infer(sig, ctx, curried) == Ok(a))
+  assert_true(@stlc.check(sig, ctx, flat, a) == Ok(()))
+  assert_true(@stlc.normalize_eta_long(sig, ctx, flat, a) == Ok(tm_var("x")))
+}
+
+///|
 test "deep terms: nested arguments and nested redexes" {
   let a = base("A")
   let sig = deep_signature()

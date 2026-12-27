@@ -69,6 +69,35 @@ test "named and debruijn beta reduction agree modulo alpha" {
 }
 
 ///|
+test "repeated captures agree with debruijn reduction under an outer binder" {
+  let x = @core.Name::new("x")
+  let y = @core.Name::new("y")
+  let z = @core.Name::new("z")
+  let shared : @syntax.Term[Int32] = Apply(Variable(x), [
+    Variable(y),
+    Variable(x),
+  ])
+  let body : @syntax.Term[Int32] = Bind(
+    y,
+    Apply(shared, [Bind(y, shared), shared]),
+  )
+  let argument : @syntax.Term[Int32] = Apply(Variable(y), [Variable(z)])
+  let redex : @syntax.Term[Int32] = Apply(Bind(x, body), [argument])
+  // The open index for z shifts by different amounts at the two depths.
+  // The free y must stay free in both copies of the shared subtree.
+  let whole = @syntax.Term::Bind(z, redex)
+  match
+    (
+      @lambda.beta_rule(redex),
+      @debruijn.reduce_once(@debruijn.from_named(whole)),
+    ) {
+    (Some(named), @debruijn.Reduced(after~, ..)) =>
+      assert_eq(@debruijn.from_named(Bind(z, named)), after)
+    _ => assert_false(true)
+  }
+}
+
+///|
 test "empty applications are read as their head" {
   // issue #2
   let x = @core.Name::new("x")
