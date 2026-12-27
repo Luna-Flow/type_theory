@@ -290,9 +290,17 @@ running the tasks pushed for $\mathsf{visit}(t, k)$ pushes exactly one
 result, the recursive translation of $t$ under $k$ binders, and leaves the
 rest of both stacks untouched. Leaves are visited in pre-order as above;
 errors arise only at leaves, and both versions stop at the first one, so
-they return the same `Err`. In `substitute_bound` the replacement at an
-occurrence is shifted by the same loop, run to its end before the
-traversal continues.
+they return the same `Err`. In `substitute_bound` the first occurrence at
+each depth triggers a shift. Later occurrences at that depth share the
+result. An unused replacement is never inspected.
+
+`instantiate` first checks the argument for the errors of lifting by one,
+even if the body ignores it. Under $d$ binders a body index below $d$
+stays fixed, an index above $d$ decreases by one and index $d$ selects
+the argument. For a free index of the argument the net shift is
+$1 + d - 1 = d$. The implementation checks the intermediate lift for
+overflow and shares the shifted argument at each depth. The reducer
+already validated the whole term, so it can skip the initial check.
 
 `from_named` keeps, for each name, the levels of the enclosing binders of
 that name, and maps an occurrence under $n$ binders to $n - 1 - \ell$ for
@@ -340,11 +348,13 @@ change each of them overflowed the stack on js, wasm and wasm-gc.
   fall below its cutoff, it returns `Err(NegativeShift)`, and it rejects a
   negative cutoff, which would free bound indices, with `Err(NegativeCutoff)`.
 
-Cost: `shift`, `validate`, `from_named` and `to_named` are linear in the term
+`shift`, `validate`, `from_named` and `to_named` are linear in the term
 size (the translations up to hashing of names). `substitute_bound`
-costs $O(|t| + m \cdot |s|)$ for $m$ occurrences of the index, because each
-inserted copy is shifted. A `reduce_once` step costs one search plus one
-`instantiate`, plus building the reduction path, which has one frame per
+costs $O(|t| + k \cdot |s|)$ up to hashing for $k$ distinct occurrence
+depths. `instantiate` also scans its argument once and can reuse the
+same argument at every depth if it has no free indices. A `reduce_once`
+step costs one search and one instantiation after validating the input,
+plus building the reduction path, which has one frame per
 ancestor of the redex and is built with `@rewrite.ReductionPath::prepend`.
 
 Stack: every operation uses a constant depth of host stack, whatever the

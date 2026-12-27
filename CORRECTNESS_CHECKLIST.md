@@ -14,7 +14,7 @@ Last audited: 2026-10-09
 | Shift and instantiation | Correct | nested binder beta tests, downward-shift capture regressions (#9), negative cutoff regressions (#10) | standard cutoff-based shifting; a free index that would fall below the cutoff returns `NegativeShift`; a negative cutoff returns `NegativeCutoff` |
 | De Bruijn small-step | Correct | path, normalization and empty-application tests (#2) | leftmost-outermost beta; `Apply(h, [])` is read as `h` |
 | UTLC untyped NbE | Correct within fuel contract | small-step agreement, lazy argument, Omega tests, 30M-unit divergence tests on every backend and exact-cost tests (#12) | beta-normalization may exhaust fuel; evaluation and readback use a constant host stack |
-| STLC bidirectional typechecking | Correct | typing, rejection, shadowing and trailing-argument capture tests (#1); checking-mode redex tests on curried and flat spines, nested redexes, capture and ill-typed variants (#8); 100,000-level term and type tests on every backend (#13) | inference is syntax-directed and lambdas check against arrows; a redex is typed in either mode by inferring its first argument, and a checked redex checks the rest of its spine against the expected type; a redex parameter is renamed apart from trailing arguments; checking uses a constant host stack |
+| STLC bidirectional typechecking | Correct | typing, rejection, shadowing and trailing-argument capture tests (#1); checking-mode redex tests on curried and flat spines, nested redexes, capture and ill-typed variants (#8); 100,000-level term and type tests on every backend (#13) | inference is syntax-directed and lambdas check against arrows; a redex is typed in either mode by inferring its first argument, and a checked redex checks the rest of its spine against the expected type; trailing arguments retain their original contexts; checking uses a constant host stack |
 | STLC typed eta-long NbE | Correct | eta-expansion, open neutral, beta/eta, curried redex spine tests (#7), and redexes returning a lambda (#8); 100,000-level term and type tests on every backend (#13); typed-plan deep-argument regressions and 43,120 bounded baseline comparisons per backend (#27) | well-typed STLC terms normalize by type-directed readback; accepts exactly the terms `check` accepts; evaluation and readback use a constant host stack |
 | Custom AST integration | Contract tested | mock downstream AST | domain canonicalization remains downstream |
 
@@ -24,14 +24,14 @@ Last audited: 2026-10-09
 - `Debug`/`Repr` of deeply nested terms, types and errors is recursive and can
   overflow the host stack; the #13 contract covers the algorithms, not derived
   formatting (#28).
-- Public `check`, `infer` and `normalize_eta_long` share one typed-plan machine
-  (#32). Public typing builds and discards a plan, adding temporary storage
-  proportional to typing visits.
+- Public `check`, `infer` and `normalize_eta_long` share one typing machine
+  (#32). Only normalization records a plan. Each argument retains the
+  context of its source and uses the matching environment prefix at runtime.
 - `normalize_eta_long` builds a private typed plan during checking and executes
   it without repeating inference (#27). This removes the nested argument
   suffix traversals, but is not a linear-time guarantee for arbitrary STLC
-  terms: context lookup, capture avoidance, spine copying and readback retain
-  their costs, and normalization can expand the output.
+  terms. Context lookups, copying branched environment prefixes and
+  readback can still be expensive, and normalization can expand the output.
 - `alpha_equal` is the payload equality lifted through binders. With a
   non-reflexive `==`, such as `Double` with `NaN`, a term is not alpha-equal
   to itself.
@@ -51,6 +51,19 @@ Last audited: 2026-10-09
 - STLC typed NbE is eta-long for arrow types only; the eta law for `Unit` is
   not implemented.
 
+## Performance regression coverage
+
+- Named substitution checks exact fresh names across shadowing and shared
+  siblings and handles 100,000 consecutive capturing binders. Composition
+  checks scope restoration and insertion order for overlapping domains.
+- De Bruijn instantiation is compared with lift, substitute and lower on
+  open, closed and invalid terms, including overflow and first-error order.
+  Named and De Bruijn reduction agree on repeated captures under a binder.
+- STLC tests cover 100,000 consecutive redexes with a free trailing
+  variable, closures in trailing arguments and nested redexes. The bounded
+  comparison in `tools/verify_stlc_plan.py` checks types, exact outputs and
+  errors against the frozen implementation.
+
 ## Known Issues
 
 Open:
@@ -67,8 +80,8 @@ Fixed on 2026-10-09:
   recursive `Debug`/`Repr` implementations are outside this guarantee.
 - STLC redex inference typed the trailing arguments `a2 ... an` of
   `(λx. b) a1 a2 ... an` with the parameter `x` in scope, so `check` accepted
-  `(λx. λy. y) () x` at `Unit` under `x : B` (#1). The parameter is now renamed
-  apart from the trailing arguments.
+  `(λx. λy. y) () x` at `Unit` under `x : B` (#1). The trailing arguments now
+  keep their original contexts.
 - Empty applications `Apply(h, [])` hid a redex from the small-step reducers
   while NbE read them as `h` (#2). All normalizers now read them as `h`;
   `stlc` rejects them anywhere in a spine.

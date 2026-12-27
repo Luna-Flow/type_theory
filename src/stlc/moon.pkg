@@ -7,3 +7,7 @@ import {
   "moonbitlang/core/debug",
   "moonbitlang/core/immut/hashset",
 }
+
+import {
+  "moonbitlang/core/bench",
+} for "test"

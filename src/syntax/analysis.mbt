@@ -53,8 +53,8 @@ pub fn[T : Eq] alpha_equal(left : Term[T], right : Term[T]) -> Bool {
     {
       left,
       right,
-      left_env: @hashmap.HashMap::new(),
-      right_env: @hashmap.HashMap::new(),
+      left_env: @hashmap.HashMap::empty(),
+      right_env: @hashmap.HashMap::empty(),
       depth: 0,
     },
   ]
@@ -95,8 +95,8 @@ pub fn[T : Eq] alpha_equal(left : Term[T], right : Term[T]) -> Bool {
         pending.push({
           left: left_body,
           right: right_body,
-          left_env: left_env.add(left_name, depth),
-          right_env: right_env.add(right_name, depth),
+          left_env: left_env.insert(left_name, depth),
+          right_env: right_env.insert(right_name, depth),
           depth: depth + 1,
         })
       _ => return false

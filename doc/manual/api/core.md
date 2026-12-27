@@ -158,7 +158,6 @@ context.
 `Context::extend_with` returns the context with one more name at the inner end.
 
 ```mbti
-#alias(extend, deprecated)
 pub fn Context::extend_with(Self, Name) -> Self
 ```
 
@@ -212,7 +211,6 @@ These functions build and read a telescope.
 
 ```mbti
 pub fn[T] Telescope::empty() -> Self[T]
-#alias(extend, deprecated)
 pub fn[T] Telescope::extend_with(Self[T], Name, T) -> Self[T]
 pub fn[T] Telescope::length(Self[T]) -> Int
 pub fn[T] Telescope::to_array(Self[T]) -> Array[(Name, T)]
@@ -363,9 +361,9 @@ pub fn Renaming::equal(Self, Self) -> Bool
 
 It is the promoted `Eq` implementation; use `==` in new code.
 
-## Deprecated
+## Compatibility
 
-| Deprecated | Replacement |
+| Removed in 0.4.0 | Replacement |
 | --- | --- |
 | `Context::extend` | `Context::extend_with` |
 | `Telescope::extend` | `Telescope::extend_with` |
@@ -375,7 +373,7 @@ are no longer public; use `to_array`, `length`, `contains` and
 `apply` instead.
 
 `extend` became a reserved word in MoonBit 0.10, so the methods were renamed.
-The old names remain as deprecated aliases. The method forms `not_equal`,
+The method forms `not_equal`,
 `op_lt`, `op_le`, `op_gt`, `op_ge`, `hash_combine` and `to_repr` on these types
 are hidden and deprecated; use the operators `!=`, `<`, `<=`, `>`, `>=`, the
 `Hash` trait and `Repr(x)` instead.

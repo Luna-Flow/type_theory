@@ -47,14 +47,14 @@ pub fn[N : BindingSyntax] generic_free_variables(
   node : N,
 ) -> @hashset.HashSet[@core.Name] {
   // each pending node carries the names bound above it
-  let mut result = @hashset.new()
-  let pending = [(node, @hashset.new())]
+  let mut result = @hashset.HashSet::empty()
+  let pending = [(node, @hashset.HashSet::empty())]
   while pending.pop() is Some((current, bound)) {
     match BindingSyntax::project(current) {
       BindingView::Opaque => ()
       BindingView::Variable(name) =>
         if !bound.contains(name) {
-          result = result.add(name)
+          result = result.insert(name)
         }
       BindingView::Apply(head, arguments) => {
         for i = arguments.length() - 1; i >= 0; i = i - 1 {
@@ -62,7 +62,7 @@ pub fn[N : BindingSyntax] generic_free_variables(
         }
         pending.push((head, bound))
       }
-      BindingView::Bind(name, body) => pending.push((body, bound.add(name)))
+      BindingView::Bind(name, body) => pending.push((body, bound.insert(name)))
     }
   }
   result
@@ -73,12 +73,12 @@ pub fn[N : BindingSyntax] generic_free_variables(
 pub fn[N : BindingSyntax] generic_all_names(
   node : N,
 ) -> @hashset.HashSet[@core.Name] {
-  let mut result = @hashset.new()
+  let mut result = @hashset.HashSet::empty()
   let pending = [node]
   while pending.pop() is Some(current) {
     match BindingSyntax::project(current) {
       BindingView::Opaque => ()
-      BindingView::Variable(name) => result = result.add(name)
+      BindingView::Variable(name) => result = result.insert(name)
       BindingView::Apply(head, arguments) => {
         for i = arguments.length() - 1; i >= 0; i = i - 1 {
           pending.push(arguments[i])
@@ -86,7 +86,7 @@ pub fn[N : BindingSyntax] generic_all_names(
         pending.push(head)
       }
       BindingView::Bind(name, body) => {
-        result = result.add(name)
+        result = result.insert(name)
         pending.push(body)
       }
     }

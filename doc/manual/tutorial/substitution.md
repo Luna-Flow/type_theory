@@ -17,7 +17,7 @@ substitutions and evaluating partially. The examples encode arithmetic as
 ## Quick start
 
 ```bash
-moon add Luna-Flow/type_theory@0.4.1
+moon add Luna-Flow/type_theory@0.4.2
 ```
 
 ```moonbit nocheck
@@ -205,6 +205,8 @@ AST and substitutes in it with `apply_once`.
 - **Comparing with `==`.** Results may contain renamed binders (`y_1`).
   Compare with `@syntax.alpha_equal` unless you know the exact names.
 - **Variables inside values.** `Value` payloads are not substituted into.
+- **Shared results.** Several occurrences of a variable can share one
+  replacement. Build a new application to change its arguments.
 
 ## Next steps
 

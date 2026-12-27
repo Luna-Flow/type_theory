@@ -7,7 +7,7 @@ pub(all) enum DbStepResult[T] {
     before~ : DbTerm[T],
     after~ : DbTerm[T],
     rule~ : @rewrite.RuleName,
-    path~ : @rewrite.ReductionPath
+    path~ : @rewrite.ReductionPath,
   )
   ScopeFailure(ScopeError)
 }
@@ -117,7 +117,10 @@ fn[T] contract(
   body : DbTerm[T],
   arguments : Array[DbTerm[T]],
 ) -> DbStepResult[T] {
-  let reduced = match instantiate(body, arguments[0]) {
+  // The input has already passed validation. At the root there are no
+  // enclosing binders, so the argument can be shared at every depth.
+  let reduced = match
+    instantiate_checked(body, arguments[0], closed=ancestors.is_empty()) {
     Err(error) => return ScopeFailure(error)
     Ok(reduced) => reduced
   }

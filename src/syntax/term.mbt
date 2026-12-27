@@ -112,7 +112,7 @@ pub fn[T] Term::rename_free(
       let under_binder = renaming.without(name)
       if under_binder.targets().contains(name) {
         // the binder would capture a renamed variable: freshen it first
-        let used = all_names(body).union(under_binder.support()).add(name)
+        let used = all_names(body).union(under_binder.support()).insert(name)
         let fresh = @core.fresh_name(name, used)
         let renamed_body = generic_rename_bound_visit(body, true, name, fresh)
         (fresh, renamed_body, under_binder)

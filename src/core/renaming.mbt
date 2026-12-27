@@ -70,9 +70,9 @@ pub fn Renaming::without(self : Renaming, name : Name) -> Renaming {
 ///|
 /// Returns every source and target name mentioned by the renaming.
 pub fn Renaming::support(self : Renaming) -> @hashset.HashSet[Name] {
-  let mut result = @hashset.new()
+  let mut result = @hashset.HashSet::empty()
   for entry in self.entries {
-    result = result.add(entry.0).add(entry.1)
+    result = result.insert(entry.0).insert(entry.1)
   }
   result
 }
@@ -80,9 +80,9 @@ pub fn Renaming::support(self : Renaming) -> @hashset.HashSet[Name] {
 ///|
 /// Returns the targets of the finite renaming.
 pub fn Renaming::targets(self : Renaming) -> @hashset.HashSet[Name] {
-  let mut result = @hashset.new()
+  let mut result = @hashset.HashSet::empty()
   for entry in self.entries {
-    result = result.add(entry.1)
+    result = result.insert(entry.1)
   }
   result
 }

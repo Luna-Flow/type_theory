@@ -307,7 +307,7 @@ $$
 V_b = \mathit{Ne}_V, \qquad V_{\mathsf{Unit}} = \{()\} + \mathit{Ne}_V, \qquad V_{\sigma \to \tau} = \mathit{Clo}_{\sigma \to \tau} + \mathit{Ne}_V,
 $$
 
-where a closure stores a lambda body with its environment and its type, and a
+where a closure stores the plan for a lambda body and its environment, and a
 semantic neutral is a free variable, a constant, or a neutral applied to a
 value together with the value's type. Evaluation $\llbracket t \rrbracket\rho$
 maps variables through the environment, lambdas to closures, constants to
@@ -399,20 +399,20 @@ control says what to compute next, and a stack of frames in the heap holds
 the rest of the callers. A call in tail position replaces the control; a
 call whose result is still needed first pushes a frame for the rest of its
 caller. The single bidirectional machine is `build_typed_plan`, with
-`PlanControl` and `PlanFrame` in the code. `infer` starts it in inference mode
-and returns the plan's type; `check` starts it in checking mode and discards
-the plan; `normalize_eta_long` starts it in checking mode and evaluates the
-plan. Their typing rules and first-error order cannot diverge through separate
-implementations (#32).
+`PlanControl` and `PlanFrame` in the code. `infer` selects inference mode
+and `check` selects checking mode. Both leave plan recording disabled.
+`normalize_eta_long` selects checking mode and records a plan for evaluation.
+All three calls use the same rules and report the same first error for a
+given mode (#32).
 
 The machine flattens each application spine, infers a non-lambda head, checks
 its operands in order and compares the result with the expected type when
 checking. A lambda body is checked against the codomain of its expected arrow.
-A redex parameter is renamed apart before its first argument is inferred;
-only after inference succeeds does `redex_finish` flatten the body and join
-the trailing arguments. The remaining spine continues in its original mode.
-Assembly frames record checked lambdas, applications and strict lets without
-introducing new failures. All pending work lives in heap arrays.
+For a redex it infers the first argument before inspecting the body. The
+body's arguments go on top of the remaining spine, each batch paired with
+its original context. The machine continues in its original mode. Assembly
+frames record checked lambdas, applications and strict lets when requested.
+All pending work lives in heap arrays.
 
 Typed evaluation runs the private plan. Its controls evaluate a plan, apply a
 semantic value, or return a value; its frames wait for a function, an operand,
@@ -457,57 +457,41 @@ that revisited suffixes of sizes $n, n-1, \ldots, 1$, even after the initial
 check succeeded. Removing repeated argument checks in PR #30 left this second
 source of quadratic traversal.
 
-`build_typed_plan` now performs the bidirectional checking rules while
-recording a private `TypedPlan`. Values and variables record their inferred
-type; lambdas record their expected arrow and checked body; each application
-records its domain and checked operand. The redex rule records a strict let:
-first evaluate the inferred argument, bind the renamed parameter, then run
-the plan for the body joined with the trailing arguments. The public syntax,
-`check` and `infer` APIs are unchanged. Evaluation and closure application
-execute these plans and never call `check` or `infer`.
+`build_typed_plan` returns a type and an optional execution plan. A variable
+records its level in the context, counting from the outermost binding. An
+application records the domain type for readback. Applications and strict
+lets also record the context length of their operand. Evaluation and closure
+application use these instructions without calling `check` or `infer`.
 
-**Error correspondence.** Erase the plan returned by each control to its type
-(for inference) or successful check (for checking). `PlanHead`, `PlanArgument`
-and `PlanCompare` perform the same head inference, argument check and type
-comparison prescribed by the bidirectional rules. `PlanRedexFirst` renames before
-inferring the first argument, calls `redex_finish` only after it succeeds,
-and continues the remaining spine in the original inference/checking mode.
-`PlanBindBody` and `PlanRedexRest` only assemble successful plans; neither can
-fail. Induction over machine transitions therefore gives the same acceptance
-and first `TypeError` as the original checker. Public `check` and
-`normalize_eta_long` now start this same machine in the same checking mode
-(#32), so their typing acceptance and first error have one implementation.
-The frozen baseline remains available for compatibility comparisons.
+**Error correspondence.** Plan recording affects only the assembly of
+successful results. `PlanRedexFirst` waits for inference of the first
+argument before inspecting the body, including checking its spine for empty
+applications. The machine then resumes the original checking or inference
+mode. Operands are checked left to right before the final type comparison.
+These are the same premises in the same order as the bidirectional rules,
+so both settings of the recording flag return the same first error.
 
-**Semantic correspondence.** A planned application evaluates its function,
-then its operand, then applies the value. A planned redex implements
-$(\lambda x.b)\,a_1\,a_2\cdots a_n$ by evaluating $a_1$ and continuing
-$b\,a_2\cdots a_n$ under its value. The existing capture-avoidance step
-renames $x$ away from the free variables of every trailing argument; adding
-that binding therefore leaves their meanings unchanged (environment
-weakening). Induction on the successful typing derivation relates the plan
-to the source term in the same STLC semantic domain. Readback is unchanged.
-Environment entries retain both the internal lookup name and its source
-name: internal capture-avoidance names must not occupy additional output
-binder candidates. Source names are already in the initial avoidance set.
-These are structural arguments, not machine-checked proofs.
+**Semantic correspondence.** In the redex rule above, renaming the parameter
+apart makes the new binding invisible to the trailing arguments. Keeping
+each argument's original context implements the same rule directly. A
+strict let extends the environment for the body. Each operand runs in the
+prefix of the environment with the length recorded at its source. Since
+the checker and evaluator extend their contexts in the same order, the
+recorded level selects the same binding even under shadowing. Closures
+created in a trailing argument also capture the correct prefix. The initial
+readback set contains every source and context name, so it already covers
+all closure binders. This establishes the correspondence by structural
+reasoning.
 
-**Cost and limits.** Each successful typing visit creates a constant number of
-plan nodes; $p$ such visits add $O(p)$ plan storage and $O(d)$ pending frames
-at traversal depth $d$. Public `infer` and `check` also build a plan and
-discard it, adding $O(p)$ temporary plan storage compared with the former
-checker. This allocation is the explicit tradeoff for one rule implementation
-(#32); no allocation-free checking mode is provided. The retained plan can
-live as long as a closure.
-Evaluation traverses plans without the repeated type-inference suffixes. For
-the nested identity-redex regression with fixed signature and empty initial
-context, checking, plan construction and evaluation take $O(n)$ work and
-$O(n)$ heap storage. This is not a linear-time bound for arbitrary STLC
-normalization: reduction can duplicate work and normal forms can grow;
-context lookup, branch-prefix copies, type equality, spine copying and name
-analysis retain their existing costs. In particular, capture avoidance may
-scan trailing arguments at multiple redexes, and name collection for closure
-readback is unchanged.
+**Cost and limits.** A spine uses one cursor per application node. Each
+batch is pushed and popped once, and each argument is taken once. Consuming
+$n$ arguments in consecutive redexes takes $O(n)$ spine operations with
+no suffix copies or repeated free-variable scans. Evaluation reads a planned
+variable in constant time. For $p$ typing visits, normalization records
+$O(p)$ plan nodes. Standalone `check` and `infer` allocate no execution
+nodes. All modes need space for pending frames and typing contexts.
+Name lookup during checking, branch-prefix copies, type equality, readback
+and expansion of the normal form can still cost more than linear time.
 
 **Evidence.** `src/stlc/issue27_test.mbt` covers 100,000 nested identity redexes,
 100,000 neutral argument positions, first-error ordering and a capture case
@@ -571,6 +555,6 @@ in checking mode, and ill-typed variants that are still rejected.
   reducer.
 - `normalize_eta_long` executes a plan produced by one checking pass, with no
   type inference during evaluation (#27). It does not promise linear time
-  for arbitrary terms: reduction, context lookup, capture avoidance, spine
-  copying and readback can still require more work than the input size.
+  for arbitrary terms. Reduction, context lookup, copying branched prefixes
+  and readback can still require more work than the input size.
 - `Debug` of a deep term, type or error recurses and can overflow the stack.

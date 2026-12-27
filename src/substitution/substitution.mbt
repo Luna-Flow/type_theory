@@ -108,16 +108,23 @@ pub fn[T] Substitution::then(
   self : Substitution[T],
   after : Substitution[T],
 ) -> Substitution[T] {
-  let mut result = Substitution::empty()
-  for entry in self.entries {
-    result = result.set(entry.0, after.apply(entry.1))
+  if self.entries.is_empty() {
+    return after
   }
+  if after.entries.is_empty() {
+    return self
+  }
+  // Both domains already have distinct keys. Keep their insertion order
+  // without copying the growing result for every new entry.
+  let scope = Scope::new(after.entries)
+  let entries = self.entries.map(fn(entry) { (entry.0, scope.apply(entry.1)) })
+  let domain = Map(self.entries[:])
   for entry in after.entries {
-    if self.get(entry.0) is None {
-      result = result.set(entry.0, entry.1)
+    if !domain.contains(entry.0) {
+      entries.push(entry)
     }
   }
-  result
+  { entries, }
 }
 
 ///|

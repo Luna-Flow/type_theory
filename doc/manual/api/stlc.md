@@ -94,7 +94,6 @@ derived so that it is stack-safe; it has the semantics of the derived one. `Atom
 ```mbti
 type Signature derive(Eq, @debug.Debug)
 pub fn Signature::empty() -> Self
-#alias(extend, deprecated)
 pub fn Signature::extend_with(Self, @core.Name, Ty) -> Self
 pub fn Signature::lookup(Self, @core.Name) -> Ty?
 pub fn Signature::length(Self) -> Int
@@ -120,7 +119,6 @@ type TypeContext
 pub impl Eq for TypeContext
 pub impl @debug.Debug for TypeContext
 pub fn TypeContext::empty() -> Self
-#alias(extend, deprecated)
 pub fn TypeContext::extend_with(Self, @core.Name, Ty) -> Self
 pub fn TypeContext::lookup(Self, @core.Name) -> Ty?
 pub fn TypeContext::length(Self) -> Int
@@ -201,8 +199,8 @@ checking each argument against the corresponding domain. A lambda alone
 cannot be inferred (`CannotInferLambda`). A lambda applied directly to
 arguments, $(\lambda x.\,b)\,a_1 \cdots a_n$, is inferred by inferring the
 type of $a_1$ and then typing $b\,a_2 \cdots a_n$ with $x$ given that type.
-If $x$ occurs free in $a_2, \dots, a_n$, the parameter is first renamed to a
-fresh name, so those arguments keep the types they have in the context. An
+Only $b$ sees this binding. The trailing arguments keep their original
+context, even when they contain a free occurrence of $x$. An
 application with no arguments, at the root of a spine or nested in its head,
 gives `EmptyApplication`.
 
@@ -218,8 +216,8 @@ A lambda checks against an arrow type by checking its body against the
 codomain, with the parameter given the domain. A lambda applied directly to
 arguments, $(\lambda x.\,b)\,a_1 \cdots a_n$, is checked as `infer` types it,
 except that $b\,a_2 \cdots a_n$ is checked against the expected type instead
-of inferred: the type of $a_1$ is still inferred, and the parameter is renamed
-apart from $a_2, \dots, a_n$ in the same way. So a redex whose result is a
+of inferred. The checker still infers the type of $a_1$ and checks each
+trailing argument in its original context. So a redex whose result is a
 lambda, such as $(\lambda x.\,\lambda y.\,y)\,()$, checks against an arrow
 type, also when it is the argument of a function. Every other term is inferred
 and compared with `==`; a difference gives `TypeMismatch`. An argument that
@@ -319,9 +317,8 @@ beta-normal, eta-long form, computed by typed normalization by evaluation.
 The checking pass builds a private typed execution plan, so evaluation and
 closure application reuse established types without rechecking or inferring
 source subterms. Plan construction preserves the first error reported by
-`check`; the public term representation is unchanged. Public `check` and
-`infer` use the same plan-building machine and discard the resulting plan,
-adding temporary plan storage proportional to successful typing visits.
+`check`. Public `check` and `infer` run the same machine with plan recording
+disabled. Use them when you only need a typing result.
 
 ```mbti
 pub fn normalize_eta_long(Signature, TypeContext, @syntax.Term[Atom], Ty) -> Result[@syntax.Term[Atom], TypeError]
@@ -356,9 +353,9 @@ test "beta-normal eta-long form" {
 }
 ```
 
-## Deprecated
+## Compatibility
 
-| Deprecated | Replacement |
+| Removed in 0.4.0 | Replacement |
 | --- | --- |
 | `Signature::extend` | `Signature::extend_with` |
 | `TypeContext::extend` | `TypeContext::extend_with` |

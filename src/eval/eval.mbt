@@ -34,7 +34,7 @@ priv enum Ancestor[T] {
     @syntax.Term[T],
     Array[@syntax.Term[T]],
     Int32,
-    Bool
+    Bool,
   )
 }
 

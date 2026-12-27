@@ -62,9 +62,16 @@ pub fn TypeContext::extend_with(
 
 ///|
 pub fn TypeContext::lookup(self : TypeContext, name : @core.Name) -> Ty? {
+  self.level(name).map(fn(i) { self.entries[i].1 })
+}
+
+///|
+/// Evaluation stores values in the same order as their types, so the plan
+/// can reuse this position instead of looking up the name a second time.
+fn TypeContext::level(self : TypeContext, name : @core.Name) -> Int32? {
   for i = self.length - 1; i >= 0; i = i - 1 {
     if self.entries[i].0 == name {
-      return Some(self.entries[i].1)
+      return Some(i)
     }
   }
   None

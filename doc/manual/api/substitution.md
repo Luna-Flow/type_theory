@@ -149,6 +149,8 @@ replacement; nothing is substituted inside an inserted replacement. Under
 actually inserted into `body` has `y` free, the binder is renamed to a fresh
 name first, so free variables of replacements stay free. The result is
 determined up to the choice of fresh names, which is deterministic.
+An empty substitution returns the input directly. Binder-free inputs
+require no free-variable analysis of the replacements.
 
 ```moonbit
 test "substitution avoids capture" {

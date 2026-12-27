@@ -1,6 +1,6 @@
 # type_theory
 
-This manual documents version `0.2.0` of `Luna-Flow/type_theory` on MoonBit 0.10.
+This manual covers `Luna-Flow/type_theory` version `0.4.2`.
 
 ## Overview
 
@@ -30,7 +30,7 @@ explains how the layers fit together and how the normalizers relate.
 ## Install
 
 ```bash
-moon add Luna-Flow/type_theory@0.4.1
+moon add Luna-Flow/type_theory@0.4.2
 ```
 
 Then import the packages you need in your `moon.pkg`, for example:
@@ -43,9 +43,11 @@ import {
 }
 ```
 
-The code needs the MoonBit toolchain 0.10.20 or later (`moonc` ≥ 0.10.20) and
-builds on all targets (`wasm-gc`, `wasm`, `js`, `native`). The library has no
-Luna Flow dependencies; `moonbitlang/quickcheck` is used by its tests only.
+Use the current MoonBit toolchain. This release was tested with
+`moon 0.1.20261218` and `moonc v1.0.0-rc3` on `wasm-gc`, `wasm`, `js` and
+`native`. The library has no external module dependencies. The tests and
+benchmarks use `moonbitlang/core/quickcheck` and `moonbitlang/core/bench`
+from the toolchain.
 
 ## Pages
 
@@ -100,11 +102,10 @@ public names.
 - `stlc`: `Atom`, `Term`, `Ty`, `Signature`, `TypeContext`, `TypeError`,
   `infer`, `check`, `normalize_checked`, `normalize_eta_long`
 
-### Deprecated
+### Migrating from versions before 0.4.0
 
-- `Context::extend`, `Telescope::extend` (`core`) and `Signature::extend`,
-  `TypeContext::extend` (`stlc`): use `extend_with`. `extend` is a reserved
-  word since MoonBit 0.10; the old names remain as deprecated aliases.
+Use `extend_with` on `Context`, `Telescope`, `Signature` and `TypeContext`.
+Version 0.4.0 removed the deprecated `extend` aliases.
 
 ## Where to read next
 
@@ -132,9 +133,11 @@ public names.
 Recommended release checks, from the repository root:
 
 ```bash
-moon check --target all
+moon fmt --check
+moon check --target all --deny-warn
 ./run_test.sh
 moon info
+moon bench --release --target wasm-gc --no-parallelize
 ```
 
 `./run_test.sh` runs `moon test` on `wasm-gc`, `js`, `native` and `wasm`.
