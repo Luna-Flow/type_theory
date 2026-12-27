@@ -18,7 +18,7 @@ operators as values: $x \cdot 1$ is
 ## Quick start
 
 ```bash
-moon add Luna-Flow/type_theory@0.4.1
+moon add Luna-Flow/type_theory@0.4.2
 ```
 
 ```moonbit nocheck

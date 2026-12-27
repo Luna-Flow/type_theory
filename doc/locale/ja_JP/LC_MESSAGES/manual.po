@@ -161,123 +161,123 @@ msgstr "`from_array` は配列をコピーするので、その後の配列へ�
 msgid "`Context::extend_with` returns the context with one more name at the inner end."
 msgstr "`Context::extend_with` は内側の端に名前を 1 つ追加した文脈を返す。"
 
-#: manual/api/core.md:165
+#: manual/api/core.md:164
 msgid "The original context is unchanged. The call copies the names, so it costs $O(n)$ for a context of length $n$."
 msgstr "元の文脈は変更されない。この呼び出しは名前をコピーするため、長さ $n$ の文脈に対してコストは $O(n)$ である。"
 
-#: manual/api/core.md:170
+#: manual/api/core.md:169
 msgid "These methods query a context."
 msgstr "これらのメソッドは文脈を問い合わせる。"
 
-#: manual/api/core.md:179
+#: manual/api/core.md:178
 msgid "`contains` is a linear search. `to_array` returns a fresh array, outermost name first; changing it does not change the context. `equal` is the promoted `Eq` implementation."
 msgstr "`contains` は線形探索である。`to_array` は最も外側の名前を先頭とする新しい配列を返し、それを変更しても文脈は変わらない。`equal` は昇格された `Eq` 実装である。"
 
-#: manual/api/core.md:197
+#: manual/api/core.md:196
 msgid "`Telescope[T]` is a sequence of binders, each with an annotation of type `T`, in dependency order."
 msgstr "`Telescope[T]` は依存順に並んだ束縛子の列であり、各束縛子は型 `T` の注釈を持つ。"
 
-#: manual/api/core.md:204
+#: manual/api/core.md:203
 msgid "In a telescope $x_1 : A_1, \\dots, x_n : A_n$ the annotation $A_i$ may refer to $x_1, \\dots, x_{i-1}$. `Telescope` records the order; it does not check what the annotations mention. The type is abstract: read a telescope with `length` and `to_array`."
 msgstr "テレスコープ $x_1 : A_1, \\dots, x_n : A_n$ において、注釈 $A_i$ は $x_1, \\dots, x_{i-1}$ を参照してよい。`Telescope` は順序を記録するだけであり、注釈が何を参照しているかは検査しない。この型は抽象型であり、テレスコープは `length` と `to_array` で読み出す。"
 
-#: manual/api/core.md:211
+#: manual/api/core.md:210
 msgid "These functions build and read a telescope."
 msgstr "これらの関数はテレスコープを構築・読み取りする。"
 
-#: manual/api/core.md:221
+#: manual/api/core.md:219
 msgid "`extend_with` appends one binder and returns a new telescope; `to_array` returns a fresh array of the entries, first binder first, and changing it does not change the telescope."
 msgstr "`extend_with` は束縛子を 1 つ追加して新しいテレスコープを返す。`to_array` は最初の束縛子を先頭とする項目の新しい配列を返し、それを変更してもテレスコープは変わらない。"
 
-#: manual/api/core.md:237
+#: manual/api/core.md:235
 #: manual/design/core.md:66
 msgid "Renamings"
 msgstr "リネーミング"
 
-#: manual/api/core.md:241
+#: manual/api/core.md:239
 msgid "`Renaming` is a finite map from names to names; names outside its domain are left unchanged."
 msgstr "`Renaming` は名前から名前への有限写像であり、定義域外の名前は変更されない。"
 
-#: manual/api/core.md:248
+#: manual/api/core.md:246
 msgid "A renaming $\\rho$ denotes the total function $\\rho(n) = m$ if $(n, m)$ is an entry and $\\rho(n) = n$ otherwise. It is applied simultaneously: the image of a name is never renamed again. A renaming need not be injective. The type is abstract, so the only way to build a renaming is through the functions below, and each name has at most one entry. Equality (`Renaming::equal`) compares the entry lists, so two renamings that denote the same function can still be different values."
 msgstr "リネーミング $\\rho$ は、$(n, m)$ が項目であれば $\\rho(n) = m$、そうでなければ $\\rho(n) = n$ となる全域関数を表す。これは同時に適用される：名前の像が再びリネームされることはない。リネーミングは単射である必要はない。この型は抽象型なので、リネーミングを作る方法は以下の関数だけであり、各名前につき項目は高々 1 つである。等価性（`Renaming::equal`）は項目のリストを比較するため、同じ関数を表す 2 つのリネーミングが異なる値になることもある。"
 
-#: manual/api/core.md:258
+#: manual/api/core.md:256
 msgid "These functions build renamings."
 msgstr "これらの関数はリネーミングを構築する。"
 
-#: manual/api/core.md:266
+#: manual/api/core.md:264
 msgid "`set(from, to_)` adds the entry `from ↦ to_`, replacing an existing image of `from` in place."
 msgstr "`set(from, to_)` は項目 `from ↦ to_` を追加し、`from` の既存の像があればその場で置き換える。"
 
-#: manual/api/core.md:271
+#: manual/api/core.md:269
 msgid "`Renaming::apply` returns the image of a name."
 msgstr "`Renaming::apply` は名前の像を返す。"
 
-#: manual/api/core.md:279
+#: manual/api/core.md:277
 msgid "These methods read the entries of a renaming."
 msgstr "これらのメソッドはリネーミングの項目を読み出す。"
 
-#: manual/api/core.md:286
+#: manual/api/core.md:284
 msgid "`length` is the number of names in the domain. `to_array` returns the entries `(from, to_)` as a fresh array, in the order the names were first added; changing the array does not change the renaming. An entry may map a name to itself, so `length` can count names that `apply` leaves unchanged."
 msgstr "`length` は定義域にある名前の個数である。`to_array` は項目 `(from, to_)` を、名前が最初に追加された順に並べた新しい配列として返す。その配列を変更してもリネーミングは変わらない。項目は名前をそれ自身に写してもよいので、`length` は `apply` が変えない名前も数えることがある。"
 
-#: manual/api/core.md:308
+#: manual/api/core.md:306
 msgid "`Renaming::without` removes a name from the domain."
 msgstr "`Renaming::without` は定義域から名前を 1 つ取り除く。"
 
-#: manual/api/core.md:314
+#: manual/api/core.md:312
 msgid "This is the operation a binder performs: under a binder for `x`, free occurrences of `x` are no longer the `x` of the renaming."
 msgstr "これは束縛子が行う操作である：`x` の束縛子の下では、`x` の自由な出現はもはやリネーミングの `x` ではない。"
 
-#: manual/api/core.md:319
+#: manual/api/core.md:317
 msgid "These methods return the names a renaming mentions."
 msgstr "これらのメソッドはリネーミングが言及する名前を返す。"
 
-#: manual/api/core.md:326
+#: manual/api/core.md:324
 msgid "`support` contains every source and every target of an entry; `targets` contains only the targets. Capture-avoiding operations use them to choose fresh binder names."
 msgstr "`support` は各項目のすべての元とすべての先を含み、`targets` は先のみを含む。捕獲回避の操作はこれらを用いて新しい束縛子名を選ぶ。"
 
-#: manual/api/core.md:332
+#: manual/api/core.md:330
 msgid "`Renaming::then` composes two renamings, applying `self` first."
 msgstr "`Renaming::then` は 2 つのリネーミングを合成し、`self` を先に適用する。"
 
-#: manual/api/core.md:338
+#: manual/api/core.md:336
 msgid "For every name $n$, `r.then(s).apply(n) == s.apply(r.apply(n))`."
 msgstr "任意の名前 $n$ について `r.then(s).apply(n) == s.apply(r.apply(n))` が成り立つ。"
 
-#: manual/api/core.md:358
+#: manual/api/core.md:356
 msgid "`Renaming::equal` compares two renamings entry by entry."
 msgstr "`Renaming::equal` は 2 つのリネーミングを項目ごとに比較する。"
 
-#: manual/api/core.md:364
+#: manual/api/core.md:362
 #: manual/api/eval.md:84
 msgid "It is the promoted `Eq` implementation; use `==` in new code."
 msgstr "これは昇格された `Eq` 実装である。新しいコードでは `==` を使うこと。"
 
-#: manual/api/core.md:366
-#: manual/api/core.md:368
-#: manual/api/stlc.md:359
-#: manual/api/stlc.md:361
-#: manual/api/syntax.md:367
-#: manual/api/syntax.md:369
-#: manual/index.md:103
-msgid "Deprecated"
-msgstr "非推奨"
+#: manual/api/core.md:364
+#: manual/api/stlc.md:356
+msgid "Compatibility"
+msgstr "互換性"
 
-#: manual/api/core.md:368
-#: manual/api/stlc.md:361
+#: manual/api/core.md:366
+#: manual/api/stlc.md:358
+msgid "Removed in 0.4.0"
+msgstr "0.4.0 で削除"
+
+#: manual/api/core.md:366
+#: manual/api/stlc.md:358
 #: manual/api/syntax.md:369
 msgid "Replacement"
 msgstr "代替"
 
-#: manual/api/core.md:373
+#: manual/api/core.md:371
 msgid "The fields `Context::names`, `Telescope::entries` and `Renaming::entries` are no longer public; use `to_array`, `length`, `contains` and `apply` instead."
 msgstr "フィールド `Context::names`、`Telescope::entries`、`Renaming::entries` は公開されなくなった。代わりに `to_array`、`length`、`contains`、`apply` を使う。"
 
-#: manual/api/core.md:377
-msgid "`extend` became a reserved word in MoonBit 0.10, so the methods were renamed. The old names remain as deprecated aliases. The method forms `not_equal`, `op_lt`, `op_le`, `op_gt`, `op_ge`, `hash_combine` and `to_repr` on these types are hidden and deprecated; use the operators `!=`, `<`, `<=`, `>`, `>=`, the `Hash` trait and `Repr(x)` instead."
-msgstr "`extend` は MoonBit 0.10 で予約語になったため、これらのメソッドは名前が変更された。旧名は非推奨のエイリアスとして残っている。これらの型上のメソッド形式 `not_equal`、`op_lt`、`op_le`、`op_gt`、`op_ge`、`hash_combine`、`to_repr` は非公開かつ非推奨である。代わりに演算子 `!=`、`<`、`<=`、`>`、`>=`、`Hash` トレイト、`Repr(x)` を使うこと。"
+#: manual/api/core.md:375
+msgid "`extend` became a reserved word in MoonBit 0.10, so the methods were renamed. The method forms `not_equal`, `op_lt`, `op_le`, `op_gt`, `op_ge`, `hash_combine` and `to_repr` on these types are hidden and deprecated; use the operators `!=`, `<`, `<=`, `>`, `>=`, the `Hash` trait and `Repr(x)` instead."
+msgstr "`extend` は MoonBit 0.10 で予約語になったため、これらのメソッドは名前が変更された。これらの型の `not_equal`、`op_lt`、`op_le`、`op_gt`、`op_ge`、`hash_combine`、`to_repr` は非推奨で、ドキュメントには表示されない。演算子 `!=`、`<`、`<=`、`>`、`>=`、`Hash` トレイト、`Repr(x)` を使う。"
 
 #: manual/api/debruijn.md:1
 msgid "debruijn API"
@@ -435,46 +435,46 @@ msgid "`instantiate` opens a binder body with an argument."
 msgstr "`instantiate` は束縛子の本体を引数で開く。"
 
 #: manual/api/debruijn.md:242
-msgid "`instantiate(body, arg)` computes $\\uparrow^{-1}_0\\big([0 \\mapsto \\uparrow^{1}_0 arg]\\,body\\big)$, the result of the beta step $(\\lambda.\\,body)\\,arg$. On well-scoped input it never returns an error."
-msgstr "`instantiate(body, arg)` は $\\uparrow^{-1}_0\\big([0 \\mapsto \\uparrow^{1}_0 arg]\\,body\\big)$、すなわち β ステップ $(\\lambda.\\,body)\\,arg$ の結果を計算する。スコープが正しい入力に対してはエラーを返さない。"
+msgid "`instantiate(body, arg)` computes $\\uparrow^{-1}_0\\big([0 \\mapsto \\uparrow^{1}_0 arg]\\,body\\big)$, the result of the beta step $(\\lambda.\\,body)\\,arg$. On well-scoped input it never returns an error. Repeated occurrences at the same binder depth can share the same shifted argument. Treat application arrays as immutable."
+msgstr "`instantiate(body, arg)` は $\\uparrow^{-1}_0\\big([0 \\mapsto \\uparrow^{1}_0 arg]\\,body\\big)$、すなわち β ステップ $(\\lambda.\\,body)\\,arg$ の結果を計算する。スコープが正しい入力に対してはエラーを返さない。同じ束縛の深さでの複数の出現はシフト後の引数を共有できる。適用の引数配列は不変として扱う。"
 
-#: manual/api/debruijn.md:278
+#: manual/api/debruijn.md:279
 msgid "Reduction"
 msgstr "簡約"
 
-#: manual/api/debruijn.md:282
+#: manual/api/debruijn.md:283
 msgid "`DbStepResult[T]` is the outcome of one De Bruijn reduction attempt."
 msgstr "`DbStepResult[T]` は De Bruijn 簡約を 1 回試みた結果である。"
 
-#: manual/api/debruijn.md:293
+#: manual/api/debruijn.md:294
 msgid "`NoStep` and `Reduced` have the meaning of `@rewrite.StepResult`; the rule name is always `\"beta\"`. `ScopeFailure` reports that the input is ill scoped: `reduce_once` validates the whole term before searching for a redex, and the error is the first one `validate` finds. No step is taken in that case."
 msgstr "`NoStep` と `Reduced` の意味は `@rewrite.StepResult` と同じであり、規則名は常に `\"beta\"` である。`ScopeFailure` は入力のスコープが正しくないことを報告する：`reduce_once` は簡約基を探す前に項全体を検証し、エラーは `validate` が最初に見つけるものである。この場合ステップは一つも行われない。"
 
-#: manual/api/debruijn.md:301
+#: manual/api/debruijn.md:302
 msgid "`reduce_once` performs one leftmost-outermost beta step."
 msgstr "`reduce_once` は最左最外の β ステップを 1 回行う。"
 
-#: manual/api/debruijn.md:307
+#: manual/api/debruijn.md:308
 msgid "A redex is `Apply(Bind(body), [a, ..rest])`; it becomes `instantiate(body, a)`, applied to `rest` if `rest` is not empty. An empty application `Apply(h, [])` is read as `h`, so a head wrapped in empty applications, as in `Apply(Apply(Bind(body), []), [a])`, still forms a redex; `Apply(Bind(body), [])` alone has no argument and is not one. The search order is the root, then the head, then the arguments from left to right, and binder bodies are entered."
 msgstr "簡約基は `Apply(Bind(body), [a, ..rest])` であり、`instantiate(body, a)` になる。`rest` が空でなければそれを `rest` に適用する。空の適用 `Apply(h, [])` は `h` と読まれるので、`Apply(Apply(Bind(body), []), [a])` のように空の適用に包まれた先頭も簡約基をなす。`Apply(Bind(body), [])` だけでは引数がなく、簡約基ではない。探索順序は根、次に先頭、次に引数を左から右へであり、束縛子の本体にも入る。"
 
-#: manual/api/debruijn.md:315
+#: manual/api/debruijn.md:316
 msgid "`reduce_once` validates the whole term first, as `validate` does: an ill-scoped term gives `ScopeFailure` with the first error in pre-order, wherever the bad index is, for example `ScopeFailure(NegativeIndex(index=-1))` for `Bind(Bound(-1))` and `ScopeFailure(UnboundIndex(index=5, depth=1))` for `(λ. 5) 1`. A well-scoped term never gives `ScopeFailure`."
 msgstr "`reduce_once` は `validate` と同じように、まず項全体を検証する：スコープの正しくない項は、悪いインデックスがどこにあっても、前順序で最初のエラーを持つ `ScopeFailure` になる。たとえば `Bind(Bound(-1))` では `ScopeFailure(NegativeIndex(index=-1))`、`(λ. 5) 1` では `ScopeFailure(UnboundIndex(index=5, depth=1))` である。スコープの正しい項が `ScopeFailure` になることはない。"
 
-#: manual/api/debruijn.md:323
+#: manual/api/debruijn.md:324
 msgid "`DbNormalizationResult[T]` is the outcome of bounded De Bruijn normalization."
 msgstr "`DbNormalizationResult[T]` は上限付き De Bruijn 正規化の結果である。"
 
-#: manual/api/debruijn.md:334
+#: manual/api/debruijn.md:335
 msgid "`ScopeFailure` carries the term that was found ill scoped, the error and the number of steps taken before it; `normalize` reports it only for its input, with `steps=0`."
 msgstr "`ScopeFailure` は、スコープが正しくないと判明した項、エラー、それまでに行ったステップ数を持つ。`normalize` はこれを入力についてのみ、`steps=0` で報告する。"
 
-#: manual/api/debruijn.md:340
+#: manual/api/debruijn.md:341
 msgid "`normalize` repeats `reduce_once` until no step applies, a step fails, or a step limit is reached."
 msgstr "`normalize` は、適用できるステップがなくなるか、ステップが失敗するか、ステップ数の上限に達するまで `reduce_once` を繰り返す。"
 
-#: manual/api/debruijn.md:347
+#: manual/api/debruijn.md:348
 msgid "It has the step-count contract of `@rewrite.normalize`: at most `max_steps` steps, and one extra step attempt to classify the final term. It validates the input once: an ill-scoped term gives `ScopeFailure(term, error, steps=0)` without any step. Reducts of a well-scoped term are well scoped (see the [debruijn design](../design/debruijn.md)), so the later steps are not validated again, and the result is `ScopeFailure` exactly when the input is ill scoped."
 msgstr "`@rewrite.normalize` のステップ数の契約を持つ：最大 `max_steps` ステップと、最終項を分類するための追加のステップの試み 1 回である。入力は一度だけ検証される：スコープの正しくない項は、ステップを行わずに `ScopeFailure(term, error, steps=0)` になる。スコープの正しい項の簡約結果はスコープが正しい（[debruijn の設計](../design/debruijn.md)を参照）ので、後のステップは再検証されず、結果が `ScopeFailure` になるのはちょうど入力のスコープが正しくないときである。"
 
@@ -667,20 +667,16 @@ msgid "`ReductionPath` is the sequence of frames from the root to a position."
 msgstr "`ReductionPath` は根からある位置までのフレームの列である。"
 
 #: manual/api/rewrite.md:155
-#, fuzzy
-#| msgid "The empty path is the root. The type is abstract: a path is built only with `root` and `prepend` and cannot be changed afterwards."
 msgid "The empty path is the root. The type is abstract: a path is built only with `root` and `prepend` and cannot be changed afterwards. `Eq` and `Debug` are written by hand; they compare and show the frames from the root, as derived implementations on the frame array would."
-msgstr "空のパスは根を表す。この型は抽象型であり、パスは `root` と `prepend` でのみ作られ、作った後は変更できない。"
+msgstr "空のパスは根を表す。この型は抽象型であり、パスは `root` と `prepend` でのみ作られ、作った後は変更できない。`Eq` と `Debug` は手書きで実装している。フレーム配列から自動導出した場合と同じく、根から順にフレームを比較、表示する。"
 
 #: manual/api/rewrite.md:162
 msgid "These functions build and read paths."
 msgstr "これらの関数はパスを構築・読み取りする。"
 
 #: manual/api/rewrite.md:171
-#, fuzzy
-#| msgid "`prepend(frame)` adds a frame at the root end, which is how a traversal lifts the path of a step in a child to the parent. `length` is the number of frames, 0 for the root. `to_array` returns the frames root first, as a fresh array: changing it does not change the path."
 msgid "`prepend(frame)` adds a frame at the root end, which is how a traversal lifts the path of a step in a child to the parent. It takes amortized constant time when it extends the longest path built so far from the same root path, as when a path is built from the redex up, so a path of $n$ frames costs $O(n)$; prepending to a path that has already been extended copies its frames. `length` is the number of frames, 0 for the root. `to_array` returns the frames root first, as a fresh array: changing it does not change the path."
-msgstr "`prepend(frame)` は根の側にフレームを追加する。走査はこれによって子でのステップのパスを親へ持ち上げる。`length` はフレームの個数で、根では 0 である。`to_array` は根から順にフレームを新しい配列として返し、それを変更してもパスは変わらない。"
+msgstr "`prepend(frame)` は根の側にフレームを追加する。走査はこれによって子でのステップのパスを親へ持ち上げる。簡約基から上へパスを構築する場合のように、同じ根から構築した最長のパスを延長するときの計算量は償却定数時間であり、$n$ フレームのパスは $O(n)$ で構築できる。既に延長したパスに再度フレームを追加すると、そのフレーム列がコピーされる。`length` はフレームの個数で、根では 0 である。`to_array` は根から順にフレームを新しい配列として返し、それを変更してもパスは変わらない。"
 
 #: manual/api/rewrite.md:181
 msgid "`ReductionPath::equal` compares two paths frame by frame."
@@ -780,7 +776,7 @@ msgid "For a downstream AST see the [adapter tutorial](../tutorial/adapter.md)."
 msgstr "下流の AST については[アダプタのチュートリアル](../tutorial/adapter.md)を参照。"
 
 #: manual/api/rewrite.md:435
-#: manual/api/substitution.md:278
+#: manual/api/substitution.md:280
 msgid "Removed fields"
 msgstr "削除されたフィールド"
 
@@ -829,10 +825,8 @@ msgid "`Ty` is a simple type."
 msgstr "`Ty` は単純型である。"
 
 #: manual/api/stlc.md:82
-#, fuzzy
-#| msgid "`Base(b)` is an uninterpreted base type, `Unit` the unit type, and `Arrow(a, b)` the function type $a \\to b$. Types are compared structurally (`Ty::equal`, the promoted `Eq` implementation); for simple types this is exactly type equality. `Atom::equal` likewise compares constants by name."
 msgid "`Base(b)` is an uninterpreted base type, `Unit` the unit type, and `Arrow(a, b)` the function type $a \\to b$. Types are compared structurally (`Ty::equal`, the promoted `Eq` implementation); for simple types this is exactly type equality. The implementation is written by hand rather than derived so that it is stack-safe; it has the semantics of the derived one. `Atom::equal` likewise compares constants by name."
-msgstr "`Base(b)` は解釈されない基本型、`Unit` は単位型、`Arrow(a, b)` は関数型 $a \\to b$ である。型は構造的に比較される（`Ty::equal`、昇格された `Eq` の実装）。単純型ではこれはちょうど型の等しさである。`Atom::equal` も同様に定数を名前で比較する。"
+msgstr "`Base(b)` は解釈されない基本型、`Unit` は単位型、`Arrow(a, b)` は関数型 $a \\to b$ である。型は構造的に比較される（`Ty::equal`、昇格された `Eq` の実装）。単純型ではこれはちょうど型の等しさである。深く入れ子になってもスタックがあふれないように、導出した実装と同じ意味を持つ比較を手書きしている。`Atom::equal` も同様に定数を名前で比較する。"
 
 #: manual/api/stlc.md:88
 msgid "Signatures and contexts"
@@ -842,121 +836,121 @@ msgstr "シグネチャと文脈"
 msgid "`Signature` assigns types to constants."
 msgstr "`Signature` は定数に型を割り当てる。"
 
-#: manual/api/stlc.md:105
+#: manual/api/stlc.md:104
 msgid "The type is abstract: a signature is built only with `empty` and `extend_with` and cannot be changed afterwards. `empty()` has no constants. `extend_with(c, ty)` returns a new signature with `c : ty` added; a later entry for the same name shadows an earlier one, and `lookup` returns the latest, or `None`. `length` counts the entries, shadowed ones included. `to_array` returns a fresh array of the entries in insertion order, so changing it does not change the signature, and `equal` compares the entry lists."
 msgstr "この型は抽象型であり、シグネチャは `empty` と `extend_with` でのみ作られ、作った後は変更できない。`empty()` は定数を持たない。`extend_with(c, ty)` は `c : ty` を追加した新しいシグネチャを返す。同じ名前に対する後の項目は前の項目を隠し、`lookup` は最新のもの、または `None` を返す。`length` は隠された項目も含めて項目を数える。`to_array` は項目を挿入順に並べた新しい配列を返すので、それを変更してもシグネチャは変わらない。`equal` は項目のリストを比較する。"
 
-#: manual/api/stlc.md:116
+#: manual/api/stlc.md:115
 msgid "`TypeContext` assigns types to free variables."
 msgstr "`TypeContext` は自由変数に型を割り当てる。"
 
-#: manual/api/stlc.md:131
+#: manual/api/stlc.md:129
 msgid "The functions behave as those of `Signature`, with the same shadowing rule: the type checker extends the context when it enters a lambda, so the nearest binder of a name wins. `extend_with` takes amortized constant time when it extends the longest context built so far from the same empty context, as the checker does under nested lambdas, so checking under $n$ binders costs $O(n)$ for the extensions; extending a context that has already been extended copies its entries. `Eq` and `Debug` are written by hand; they compare and show the entries in insertion order, as before."
 msgstr "関数の振る舞いは `Signature` のものと同じで、シャドーイング規則も共通する。型検査器はラムダに入るときに文脈を拡張するため、最も近い束縛子がその名前に対して有効になる。検査器が入れ子のラムダの下で行うように、同じ空文脈からこれまでに作られた最長の文脈を拡張する場合、`extend_with` は償却定数時間で動作する。そのため、$n$ 個の束縛子の下での検査では拡張のコストは $O(n)$ となる。すでに拡張済みの文脈をさらに拡張すると、項目がコピーされる。`Eq` と `Debug` は手書きであり、従来どおり挿入順に項目を比較・表示する。"
 
-#: manual/api/stlc.md:157
+#: manual/api/stlc.md:155
 msgid "Errors"
 msgstr "エラー"
 
-#: manual/api/stlc.md:161
+#: manual/api/stlc.md:159
 msgid "`TypeError` reports why a term is rejected."
 msgstr "`TypeError` は項が拒否された理由を報告する。"
 
-#: manual/api/stlc.md:177
+#: manual/api/stlc.md:175
 msgid "Case"
 msgstr "ケース"
 
-#: manual/api/stlc.md:177
+#: manual/api/stlc.md:175
 msgid "Meaning"
 msgstr "意味"
 
-#: manual/api/stlc.md:179
+#: manual/api/stlc.md:177
 msgid "`x` is not in the context."
 msgstr "`x` が文脈にない。"
 
-#: manual/api/stlc.md:180
+#: manual/api/stlc.md:178
 msgid "`c` is not in the signature."
 msgstr "`c` がシグネチャにない。"
 
-#: manual/api/stlc.md:181
+#: manual/api/stlc.md:179
 msgid "a lambda appears where its type must be inferred."
 msgstr "型を推論しなければならない位置にラムダが現れた。"
 
-#: manual/api/stlc.md:182
+#: manual/api/stlc.md:180
 msgid "a term of the non-function type `ty` is applied."
 msgstr "関数型でない型 `ty` の項が適用された。"
 
-#: manual/api/stlc.md:183
+#: manual/api/stlc.md:181
 msgid "the inferred type differs from the expected one."
 msgstr "推論された型が期待される型と異なる。"
 
-#: manual/api/stlc.md:184
+#: manual/api/stlc.md:182
 msgid "an application node, `Apply(head, [])`, has no argument."
 msgstr "適用ノード `Apply(head, [])` に引数がない。"
 
-#: manual/api/stlc.md:185
+#: manual/api/stlc.md:183
 msgid "reserved for De Bruijn scope failures; not produced by the current functions."
 msgstr "de Bruijn のスコープ失敗のために予約されている。現在の関数はこれを生成しない。"
 
-#: manual/api/stlc.md:186
+#: manual/api/stlc.md:184
 msgid "an internal invariant of typed NbE failed; not expected for checked input."
 msgstr "型付き NbE の内部不変条件が破れた。検査済みの入力では起こらないはずである。"
 
-#: manual/api/stlc.md:188
+#: manual/api/stlc.md:186
 msgid "Type checking"
 msgstr "型検査"
 
-#: manual/api/stlc.md:192
+#: manual/api/stlc.md:190
 msgid "`infer` synthesizes the type of a term."
 msgstr "`infer` は項の型を合成する。"
 
-#: manual/api/stlc.md:198
-msgid "The unit literal has type `Unit`, constants and variables have their declared types, and an application `f a_1 … a_n` has the result type of `f` after checking each argument against the corresponding domain. A lambda alone cannot be inferred (`CannotInferLambda`). A lambda applied directly to arguments, $(\\lambda x.\\,b)\\,a_1 \\cdots a_n$, is inferred by inferring the type of $a_1$ and then typing $b\\,a_2 \\cdots a_n$ with $x$ given that type. If $x$ occurs free in $a_2, \\dots, a_n$, the parameter is first renamed to a fresh name, so those arguments keep the types they have in the context. An application with no arguments, at the root of a spine or nested in its head, gives `EmptyApplication`."
-msgstr "単位リテラルの型は `Unit` であり、定数と変数は宣言された型を持つ。適用 `f a_1 … a_n` は、各引数を対応する定義域に対して検査した後の `f` の結果型を持つ。単独のラムダは推論できない（`CannotInferLambda`）。引数に直接適用されたラムダ $(\\lambda x.\\,b)\\,a_1 \\cdots a_n$ は、$a_1$ の型を推論し、$x$ にその型を与えて $b\\,a_2 \\cdots a_n$ を型付けすることで推論される。$x$ が $a_2, \\dots, a_n$ に自由に現れる場合は、まずパラメータを新しい名前に替えるので、それらの引数は文脈における型を保つ。引数のない適用は、スパインの根にあっても先頭に入れ子になっていても `EmptyApplication` になる。"
+#: manual/api/stlc.md:196
+msgid "The unit literal has type `Unit`, constants and variables have their declared types, and an application `f a_1 … a_n` has the result type of `f` after checking each argument against the corresponding domain. A lambda alone cannot be inferred (`CannotInferLambda`). A lambda applied directly to arguments, $(\\lambda x.\\,b)\\,a_1 \\cdots a_n$, is inferred by inferring the type of $a_1$ and then typing $b\\,a_2 \\cdots a_n$ with $x$ given that type. Only $b$ sees this binding. The trailing arguments keep their original context, even when they contain a free occurrence of $x$. An application with no arguments, at the root of a spine or nested in its head, gives `EmptyApplication`."
+msgstr "単位リテラルの型は `Unit` であり、定数と変数は宣言された型を持つ。適用 `f a_1 … a_n` は、各引数を対応する定義域に対して検査した後の `f` の結果型を持つ。単独のラムダは推論できない（`CannotInferLambda`）。引数に直接適用されたラムダ $(\\lambda x.\\,b)\\,a_1 \\cdots a_n$ は、$a_1$ の型を推論し、$x$ にその型を与えて $b\\,a_2 \\cdots a_n$ を型付けすることで推論される。この束縛は $b$ だけから見える。後続の引数に $x$ が自由に現れる場合も、それらの引数は元の文脈を保つ。引数のない適用は、スパインの根にあっても先頭に入れ子になっていても `EmptyApplication` になる。"
 
-#: manual/api/stlc.md:211
+#: manual/api/stlc.md:209
 msgid "`check` verifies a term against a type."
 msgstr "`check` は項を型に対して検査する。"
 
-#: manual/api/stlc.md:217
-msgid "A lambda checks against an arrow type by checking its body against the codomain, with the parameter given the domain. A lambda applied directly to arguments, $(\\lambda x.\\,b)\\,a_1 \\cdots a_n$, is checked as `infer` types it, except that $b\\,a_2 \\cdots a_n$ is checked against the expected type instead of inferred: the type of $a_1$ is still inferred, and the parameter is renamed apart from $a_2, \\dots, a_n$ in the same way. So a redex whose result is a lambda, such as $(\\lambda x.\\,\\lambda y.\\,y)\\,()$, checks against an arrow type, also when it is the argument of a function. Every other term is inferred and compared with `==`; a difference gives `TypeMismatch`. An argument that is given to a lambda, such as $a_1$, must be inferable: a lambda there gives `CannotInferLambda`."
-msgstr "ラムダは矢印型に対して、パラメータに定義域を与えたうえで本体を値域に対して検査することで検査される。引数に直接適用されたラムダ $(\\lambda x.\\,b)\\,a_1 \\cdots a_n$ は `infer` が型付けするのと同じように検査されるが、$b\\,a_2 \\cdots a_n$ は推論されるのではなく期待される型に対して検査される。$a_1$ の型はやはり推論され、パラメータも同じように $a_2, \\dots, a_n$ と衝突しない名前に替えられる。したがって $(\\lambda x.\\,\\lambda y.\\,y)\\,()$ のように結果がラムダである簡約基は、関数の引数であっても矢印型に対して検査に通る。それ以外の項はすべて型を推論し `==` で比較する。異なれば `TypeMismatch` となる。$a_1$ のようにラムダに渡される引数は推論可能でなければならない。そこにラムダがあると `CannotInferLambda` となる。"
+#: manual/api/stlc.md:215
+msgid "A lambda checks against an arrow type by checking its body against the codomain, with the parameter given the domain. A lambda applied directly to arguments, $(\\lambda x.\\,b)\\,a_1 \\cdots a_n$, is checked as `infer` types it, except that $b\\,a_2 \\cdots a_n$ is checked against the expected type instead of inferred. The checker still infers the type of $a_1$ and checks each trailing argument in its original context. So a redex whose result is a lambda, such as $(\\lambda x.\\,\\lambda y.\\,y)\\,()$, checks against an arrow type, also when it is the argument of a function. Every other term is inferred and compared with `==`; a difference gives `TypeMismatch`. An argument that is given to a lambda, such as $a_1$, must be inferable: a lambda there gives `CannotInferLambda`."
+msgstr "ラムダは矢印型に対して、パラメータに定義域を与えたうえで本体を値域に対して検査することで検査される。引数に直接適用されたラムダ $(\\lambda x.\\,b)\\,a_1 \\cdots a_n$ は `infer` が型付けするのと同じように検査されるが、$b\\,a_2 \\cdots a_n$ は期待される型に対して検査される。検査器は引き続き $a_1$ の型を推論し、後続の各引数をそれぞれ元の文脈で検査する。したがって $(\\lambda x.\\,\\lambda y.\\,y)\\,()$ のように結果がラムダである簡約基は、関数の引数であっても矢印型に対して検査に通る。それ以外の項はすべて型を推論し `==` で比較する。異なれば `TypeMismatch` となる。$a_1$ のようにラムダに渡される引数は推論可能でなければならない。そこにラムダがあると `CannotInferLambda` となる。"
 
-#: manual/api/stlc.md:248
+#: manual/api/stlc.md:246
 msgid "A redex whose result is a lambda is checked against the expected arrow:"
 msgstr "結果がラムダである簡約基は、期待される矢印型に対して検査される："
 
-#: manual/api/stlc.md:274
+#: manual/api/stlc.md:272
 msgid "The trailing arguments of a redex are typed in the context of the redex, not under its parameter:"
 msgstr "簡約基の後続の引数は、そのパラメータの下ではなく、簡約基の文脈で型付けされる："
 
-#: manual/api/stlc.md:297
+#: manual/api/stlc.md:295
 #: manual/api/utlc/lambda.md:131
 #: manual/api/utlc/nbe.md:191
 msgid "Normalization"
 msgstr "正規化"
 
-#: manual/api/stlc.md:301
+#: manual/api/stlc.md:299
 msgid "`normalize_checked` checks a term against a type and then normalizes it with the untyped beta-eta reducer."
 msgstr "`normalize_checked` は項を型に対して検査し、その後、型なしの βη 簡約器で正規化する。"
 
-#: manual/api/stlc.md:308
+#: manual/api/stlc.md:306
 msgid "On a type error it returns `Err` without reducing. Otherwise it returns `Ok(@lambda.normalize(term, max_steps))`: normal-order beta-eta reduction with a step limit. Its normal forms are beta-normal and eta-*short* (for unary applications, see [`@lambda.eta_rule`](utlc/lambda.md)). Because every well-typed term is strongly normalizing, a large enough `max_steps` always gives `NormalForm`."
 msgstr "型エラーの場合は簡約せずに `Err` を返す。そうでなければ `Ok(@lambda.normalize(term, max_steps))` を返す。これはステップ上限付きの正規順序 βη 簡約である。その正規形は β 正規かつ η *短*形式である（単項適用について。[`@lambda.eta_rule`](utlc/lambda.md) を参照）。よく型付けされた項はすべて強正規化可能なので、`max_steps` を十分大きくすれば必ず `NormalForm` が得られる。"
 
-#: manual/api/stlc.md:317
-msgid "`normalize_eta_long` checks a term against a type and returns its beta-normal, eta-long form, computed by typed normalization by evaluation. The checking pass builds a private typed execution plan, so evaluation and closure application reuse established types without rechecking or inferring source subterms. Plan construction preserves the first error reported by `check`; the public term representation is unchanged. Public `check` and `infer` use the same plan-building machine and discard the resulting plan, adding temporary plan storage proportional to successful typing visits."
-msgstr "`normalize_eta_long` は項を型に対して検査し、型付きの評価による正規化で beta 正規形かつ eta 長形を返す。検査で非公開の型付き実行計画を構築するため、評価とクロージャ適用は確定済みの型を再利用し、元の部分項を再検査・再推論しない。計画構築は `check` が報告する最初のエラーを保つ。公開の項表現は変わらない。公開 `check` と `infer` は同じ計画構築機械を使って結果の計画を破棄するため、成功した型付け訪問数に比例する一時的な計画領域が加わる。"
+#: manual/api/stlc.md:315
+msgid "`normalize_eta_long` checks a term against a type and returns its beta-normal, eta-long form, computed by typed normalization by evaluation. The checking pass builds a private typed execution plan, so evaluation and closure application reuse established types without rechecking or inferring source subterms. Plan construction preserves the first error reported by `check`. Public `check` and `infer` run the same machine with plan recording disabled. Use them when you only need a typing result."
+msgstr "`normalize_eta_long` は項を型に対して検査し、型付きの評価による正規化で beta 正規形かつ eta 長形を返す。検査で非公開の型付き実行計画を構築するため、評価とクロージャ適用は確定済みの型を再利用し、元の部分項を再検査・再推論しない。計画構築は `check` が報告する最初のエラーを保つ。`check` と `infer` は同じ機械を使い、実行計画を記録しない。型付けの結果だけが必要な場合はこれらを直接呼び出せる。"
 
-#: manual/api/stlc.md:330
+#: manual/api/stlc.md:327
 msgid "In the result, every subterm of arrow type is a lambda, and every application has a variable or a constant at its head. Variables of the context and constants of the signature are kept as they are and eta-expanded according to their types. No step limit is needed: well-typed terms always normalize. New binder names are `x`, `x_1`, … chosen to avoid every name of the term and the context."
 msgstr "結果において、矢印型の部分項はすべてラムダであり、すべての適用は頭部に変数または定数を持つ。文脈の変数とシグネチャの定数はそのまま保たれ、それぞれの型に従って η 展開される。ステップ上限は不要である。型の付く項は常に正規化されるからである。新しい束縛子の名前は `x`、`x_1`、… であり、項と文脈のすべての名前を避けるように選ばれる。"
 
-#: manual/api/stlc.md:366
+#: manual/api/stlc.md:363
 msgid "The hidden method forms `not_equal` and `to_repr` on the types of this package are deprecated; use `!=` and `Repr(x)`."
 msgstr "このパッケージの型にある隠されたメソッド形式 `not_equal` と `to_repr` は非推奨である。`!=` と `Repr(x)` を使うこと。"
 
-#: manual/api/stlc.md:369
+#: manual/api/stlc.md:366
 msgid "The field `entries` of `Signature` and of `TypeContext` is no longer public; use `lookup`, `length` and `to_array` instead."
 msgstr "`Signature` と `TypeContext` のフィールド `entries` は公開されなくなった。代わりに `lookup`、`length`、`to_array` を使う。"
 
@@ -1025,54 +1019,54 @@ msgid "`Substitution::apply` replaces the free variables of a term simultaneousl
 msgstr "`Substitution::apply` は項の自由変数を同時に置き換え、捕獲を避けるために束縛子の名前を変える。"
 
 #: manual/api/substitution.md:146
-msgid "Every free occurrence of a name `x` in the domain is replaced by its replacement; nothing is substituted inside an inserted replacement. Under `Bind(y, body)` the entry for `y` is ignored. When a replacement that is actually inserted into `body` has `y` free, the binder is renamed to a fresh name first, so free variables of replacements stay free. The result is determined up to the choice of fresh names, which is deterministic."
-msgstr "定義域にある名前 `x` のすべての自由な出現は、その置換項で置き換えられる。挿入された置換項の内部では代入は行われない。`Bind(y, body)` の下では `y` の項目は無視される。実際に `body` に挿入される置換項が `y` を自由に含む場合は、まず束縛子を新しい名前に変えるので、置換項の自由変数は自由なまま保たれる。結果は新しい名前の選び方を除いて一意に定まり、その選び方自体も決定的である。"
+msgid "Every free occurrence of a name `x` in the domain is replaced by its replacement; nothing is substituted inside an inserted replacement. Under `Bind(y, body)` the entry for `y` is ignored. When a replacement that is actually inserted into `body` has `y` free, the binder is renamed to a fresh name first, so free variables of replacements stay free. The result is determined up to the choice of fresh names, which is deterministic. An empty substitution returns the input directly. Binder-free inputs require no free-variable analysis of the replacements."
+msgstr "定義域にある名前 `x` のすべての自由な出現は、その置換項で置き換えられる。挿入された置換項の内部では代入は行われない。`Bind(y, body)` の下では `y` の項目は無視される。実際に `body` に挿入される置換項が `y` を自由に含む場合は、まず束縛子を新しい名前に変えるので、置換項の自由変数は自由なまま保たれる。結果は新しい名前の選び方を除いて一意に定まり、その選び方自体も決定的である。空の代入は入力をそのまま返す。入力に束縛子がなければ置換項の自由変数を解析する必要はない。"
 
-#: manual/api/substitution.md:167
+#: manual/api/substitution.md:169
 msgid "`Substitution::then` composes two substitutions, applying `self` first."
 msgstr "`Substitution::then` は二つの代入を合成し、`self` を先に適用する。"
 
-#: manual/api/substitution.md:173
+#: manual/api/substitution.md:175
 msgid "`s.then(t)` maps each `x` in the domain of `s` to `t.apply(s(x))`, and each other `x` in the domain of `t` to `t(x)`. For every term, `s.then(t).apply(term)` is alpha-equivalent to `t.apply(s.apply(term))`."
 msgstr "`s.then(t)` は `s` の定義域の各 `x` を `t.apply(s(x))` に写し、`t` の定義域のそれ以外の各 `x` を `t(x)` に写す。任意の項について、`s.then(t).apply(term)` は `t.apply(s.apply(term))` と α同値である。"
 
-#: manual/api/substitution.md:197
+#: manual/api/substitution.md:199
 msgid "`from_renaming` turns a renaming into a substitution on a given set of names."
 msgstr "`from_renaming` は名前の付け替えを、与えられた名前の集合上の代入に変換する。"
 
-#: manual/api/substitution.md:203
+#: manual/api/substitution.md:205
 msgid "The result maps each listed name `x` with `renaming.apply(x) != x` to `Variable(renaming.apply(x))`. When the free variables of a term are among the listed names, applying the result is alpha-equivalent to `term.rename_free(renaming)`."
 msgstr "結果は、列挙された名前 `x` のうち `renaming.apply(x) != x` となるものそれぞれを `Variable(renaming.apply(x))` に写す。項の自由変数が列挙された名前に含まれるとき、結果を適用したものは `term.rename_free(renaming)` と α同値である。"
 
-#: manual/api/substitution.md:220
+#: manual/api/substitution.md:222
 msgid "Substitutions on binding-aware ASTs"
 msgstr "束縛を扱う AST 上の代入"
 
-#: manual/api/substitution.md:224
+#: manual/api/substitution.md:226
 msgid "`GenericSubstitution[N]` is a finite map from names to nodes of a downstream AST `N`."
 msgstr "`GenericSubstitution[N]` は名前から下流の AST `N` のノードへの有限写像である。"
 
-#: manual/api/substitution.md:231
+#: manual/api/substitution.md:233
 msgid "Like `Substitution`, the type is abstract and has at most one entry per name. Replacement nodes are stored and returned without copying."
 msgstr "`Substitution` と同様に、この型は抽象型であり、各名前につき項目は高々一つである。置換先のノードはコピーされずに格納され返される。"
 
-#: manual/api/substitution.md:236
+#: manual/api/substitution.md:238
 msgid "These functions build and query generic substitutions; they behave exactly like their `Substitution` counterparts."
 msgstr "以下の関数は汎用の代入を構築・照会する。その振る舞いは対応する `Substitution` 版とまったく同じである。"
 
-#: manual/api/substitution.md:251
+#: manual/api/substitution.md:253
 msgid "`GenericSubstitution::apply_once` applies the substitution to a node in one simultaneous, capture-avoiding pass."
 msgstr "`GenericSubstitution::apply_once` は、同時かつ捕獲回避の一回のパスで代入をノードに適用する。"
 
-#: manual/api/substitution.md:258
+#: manual/api/substitution.md:260
 msgid "The algorithm is the one of `Substitution::apply`, run through `BindingSyntax::project` and rebuilt with `variable`, `apply` and `bind`. `Opaque` nodes are returned unchanged. \"Once\" means that inserted replacements are not visited again: substituting $x \\mapsto y$ and $y \\mapsto 2$ in $x + y$ gives $y + 2$, not $2 + 2$."
 msgstr "アルゴリズムは `Substitution::apply` と同じもので、`BindingSyntax::project` を通して実行され、`variable`、`apply`、`bind` で再構築される。`Opaque` ノードはそのまま返される。「Once」とは、挿入された置換項を再び訪問しないという意味である。$x + y$ において $x \\mapsto y$ と $y \\mapsto 2$ を代入すると、$2 + 2$ ではなく $y + 2$ になる。"
 
-#: manual/api/substitution.md:275
+#: manual/api/substitution.md:277
 msgid "On `Term[T]`, `apply_once` agrees with `Substitution::apply`. For a downstream AST see the [adapter tutorial](../tutorial/adapter.md)."
 msgstr "`Term[T]` 上では、`apply_once` は `Substitution::apply` と一致する。下流の AST については[アダプタのチュートリアル](../tutorial/adapter.md)を参照。"
 
-#: manual/api/substitution.md:280
+#: manual/api/substitution.md:282
 msgid "The field `entries` of `Substitution` and of `GenericSubstitution` is no longer public. Read a substitution with `get`, `length` and `to_array`."
 msgstr "`Substitution` と `GenericSubstitution` のフィールド `entries` は公開されなくなった。置換は `get`、`length`、`to_array` で読み出す。"
 
@@ -1245,6 +1239,11 @@ msgstr "`generic_alpha_rename_bound` は任意の `BindingSyntax` 型向けの `
 msgid "It returns `None` when the target name occurs in the node, and rebuilds the renamed node through `variable`, `apply` and `bind`."
 msgstr "対象名がノードに出現する場合は `None` を返す。名前を付け替えたノードは `variable`、`apply`、`bind` を通じて再構築される。"
 
+#: manual/api/syntax.md:367
+#: manual/api/syntax.md:369
+msgid "Deprecated"
+msgstr "非推奨"
+
 #: manual/api/syntax.md:372
 msgid "`Term::variable(name)` method form"
 msgstr "`Term::variable(name)` メソッド形式"
@@ -1322,10 +1321,8 @@ msgid "`eta_rule` contracts an eta redex at the root of a term."
 msgstr "`eta_rule` は項の根にある η 簡約基を縮約する。"
 
 #: manual/api/utlc/lambda.md:97
-#, fuzzy
-#| msgid "For `Bind(x, Apply(f, [Variable(x)]))` with `x` not free in `f` it returns `f`; otherwise `None`. Only a unary application is an eta redex: `Bind(x, Apply(f, [a, Variable(x)]))` is not contracted. Empty applications around the body or the argument are read as their head, so `Bind(x, Apply(Apply(f, [Apply(Variable(x), [])]), []))` is contracted to `f` as well."
 msgid "For `Bind(x, Apply(f, [Variable(x)]))` with `x` not free in `f` it returns `f`; otherwise `None`. Only a unary application is an eta redex: `Bind(x, Apply(f, [a, Variable(x)]))` is not contracted. Empty applications around the body or the argument are read as their head, so `Bind(x, Apply(Apply(f, [Apply(Variable(x), [])]), []))` is contracted to `f` as well. The side condition is decided by searching `f` for a free occurrence of `x`, which stops at the first one and builds no set."
-msgstr "`x` が `f` に自由に出現しない `Bind(x, Apply(f, [Variable(x)]))` に対しては `f` を返し、そうでなければ `None` を返す。単項適用だけが η 簡約基である。`Bind(x, Apply(f, [a, Variable(x)]))` は縮約されない。本体や引数を包む空の適用はその先頭と読まれるので、`Bind(x, Apply(Apply(f, [Apply(Variable(x), [])]), []))` も `f` に縮約される。"
+msgstr "`x` が `f` に自由に出現しない `Bind(x, Apply(f, [Variable(x)]))` に対しては `f` を返し、そうでなければ `None` を返す。単項適用だけが η 簡約基である。`Bind(x, Apply(f, [a, Variable(x)]))` は縮約されない。本体や引数を包む空の適用はその先頭と読まれるので、`Bind(x, Apply(Apply(f, [Apply(Variable(x), [])]), []))` も `f` に縮約される。付帯条件は `f` の中で `x` の自由な出現を探して判定する。最初の出現で探索を止め、集合は構築しない。"
 
 #: manual/api/utlc/lambda.md:107
 msgid "`beta_eta_rule` tries `beta_rule` and, if it does not apply, `eta_rule`."
@@ -1625,10 +1622,10 @@ msgstr "下流の変数型は単射（異なる変数を異なる名前へ写す
 
 #: manual/design/adapter.md:132
 #: manual/design/core.md:182
-#: manual/design/debruijn.md:327
+#: manual/design/debruijn.md:335
 #: manual/design/eval.md:236
 #: manual/design/rewrite.md:259
-#: manual/design/stlc.md:522
+#: manual/design/stlc.md:506
 #: manual/design/substitution.md:130
 #: manual/design/syntax.md:374
 #: manual/design/utlc/lambda.md:237
@@ -1678,11 +1675,11 @@ msgstr "下流の adapter は自身のノード種別について (V1)–(V5) �
 
 #: manual/design/adapter.md:147
 #: manual/design/core.md:199
-#: manual/design/debruijn.md:354
+#: manual/design/debruijn.md:364
 #: manual/design/eval.md:262
 #: manual/design/rewrite.md:293
-#: manual/design/stlc.md:551
-#: manual/design/substitution.md:386
+#: manual/design/stlc.md:535
+#: manual/design/substitution.md:391
 #: manual/design/syntax.md:399
 #: manual/design/utlc/lambda.md:267
 #: manual/design/utlc/nbe.md:403
@@ -1703,11 +1700,11 @@ msgstr "**実行時に法則を検査する。** 法則はすべてのノード�
 
 #: manual/design/adapter.md:158
 #: manual/design/core.md:212
-#: manual/design/debruijn.md:366
+#: manual/design/debruijn.md:376
 #: manual/design/eval.md:276
 #: manual/design/rewrite.md:305
-#: manual/design/stlc.md:564
-#: manual/design/substitution.md:400
+#: manual/design/stlc.md:548
+#: manual/design/substitution.md:405
 #: manual/design/syntax.md:413
 #: manual/design/utlc/lambda.md:278
 #: manual/design/utlc/nbe.md:422
@@ -2144,86 +2141,90 @@ msgid "since popping $t\\,u_1 \\cdots u_m$ and pushing its children replaces $\\
 msgstr "$t\\,u_1 \\cdots u_m$ を取り出してその子を積むことは、$\\mathrm{pre}(t\\,\\vec u)$ をその末尾に置き換えることだからである。よって葉は前順に検査される。再帰的な `validate` は、頭部の最初のエラー、なければ引数の左から右への最初のエラーを返し、帰納法によりこれは前順での最初のエラーでもある。両者は同じエラーを返す。添字は、その上にある束縛子の数に対して検査される。この数は各エントリとともにスタックに格納される。"
 
 #: manual/design/debruijn.md:281
-msgid "*Translations.* `shift`, `substitute_bound` (both through one rebuilding traversal that applies a function to each `Bound(i)` and its binder count), `from_named` and `to_named` produce a term. They keep a stack of tasks, $\\mathsf{visit}(t, k)$ and $\\mathsf{build}_@(m)$ / $\\mathsf{build}_\\lambda$, and a stack of results. Visiting a leaf pushes its translation; visiting $t\\,u_1 \\cdots u_m$ pushes $\\mathsf{build}_@(m)$ and above it the visits of $u_m, \\dots, u_1, t$; $\\mathsf{build}_@(m)$ pops the $m + 1$ translations and pushes the application of the first to the others. By induction on $t$, running the tasks pushed for $\\mathsf{visit}(t, k)$ pushes exactly one result, the recursive translation of $t$ under $k$ binders, and leaves the rest of both stacks untouched. Leaves are visited in pre-order as above; errors arise only at leaves, and both versions stop at the first one, so they return the same `Err`. In `substitute_bound` the replacement at an occurrence is shifted by the same loop, run to its end before the traversal continues."
-msgstr "*変換。* `shift`、`substitute_bound`（どちらも、各 `Bound(i)` とその束縛子の数に関数を適用する 1 つの再構築走査を通す）、`from_named`、`to_named` は項を生成する。これらはタスクのスタック（$\\mathsf{visit}(t, k)$ と $\\mathsf{build}_@(m)$ / $\\mathsf{build}_\\lambda$）と、結果のスタックを保持する。葉を訪れるとその変換結果を積む。$t\\,u_1 \\cdots u_m$ を訪れると $\\mathsf{build}_@(m)$ を積み、その上に $u_m, \\dots, u_1, t$ の訪問を積む。$\\mathsf{build}_@(m)$ は $m + 1$ 個の変換結果を取り出し、最初のものを残りに適用したものを積む。$t$ に関する帰納法により、$\\mathsf{visit}(t, k)$ のために積まれたタスクを実行すると、ちょうど 1 つの結果、すなわち $k$ 個の束縛子の下での $t$ の再帰的な変換結果が積まれ、両方のスタックの残りには触れない。葉は上と同じく前順に訪れる。エラーは葉でのみ生じ、どちらの版も最初のエラーで止まるので、同じ `Err` を返す。`substitute_bound` では、出現箇所での置き換え項は同じループでシフトされ、走査が続く前に最後まで実行される。"
+msgid "*Translations.* `shift`, `substitute_bound` (both through one rebuilding traversal that applies a function to each `Bound(i)` and its binder count), `from_named` and `to_named` produce a term. They keep a stack of tasks, $\\mathsf{visit}(t, k)$ and $\\mathsf{build}_@(m)$ / $\\mathsf{build}_\\lambda$, and a stack of results. Visiting a leaf pushes its translation; visiting $t\\,u_1 \\cdots u_m$ pushes $\\mathsf{build}_@(m)$ and above it the visits of $u_m, \\dots, u_1, t$; $\\mathsf{build}_@(m)$ pops the $m + 1$ translations and pushes the application of the first to the others. By induction on $t$, running the tasks pushed for $\\mathsf{visit}(t, k)$ pushes exactly one result, the recursive translation of $t$ under $k$ binders, and leaves the rest of both stacks untouched. Leaves are visited in pre-order as above; errors arise only at leaves, and both versions stop at the first one, so they return the same `Err`. In `substitute_bound` the first occurrence at each depth triggers a shift. Later occurrences at that depth share the result. An unused replacement is never inspected."
+msgstr "*変換。* `shift`、`substitute_bound`（どちらも、各 `Bound(i)` とその束縛子の数に関数を適用する 1 つの再構築走査を通す）、`from_named`、`to_named` は項を生成する。これらはタスクのスタック（$\\mathsf{visit}(t, k)$ と $\\mathsf{build}_@(m)$ / $\\mathsf{build}_\\lambda$）と、結果のスタックを保持する。葉を訪れるとその変換結果を積む。$t\\,u_1 \\cdots u_m$ を訪れると $\\mathsf{build}_@(m)$ を積み、その上に $u_m, \\dots, u_1, t$ の訪問を積む。$\\mathsf{build}_@(m)$ は $m + 1$ 個の変換結果を取り出し、最初のものを残りに適用したものを積む。$t$ に関する帰納法により、$\\mathsf{visit}(t, k)$ のために積まれたタスクを実行すると、ちょうど 1 つの結果、すなわち $k$ 個の束縛子の下での $t$ の再帰的な変換結果が積まれ、両方のスタックの残りには触れない。葉は上と同じく前順に訪れる。エラーは葉でのみ生じ、どちらの版も最初のエラーで止まるので、同じ `Err` を返す。`substitute_bound` では、各深さで対象の添字が最初に現れたときにだけ置き換え項をシフトし、それ以降の出現ではその結果を再利用する。使われない置き換え項は検査しない。"
 
 #: manual/design/debruijn.md:297
+msgid "`instantiate` first checks the argument for the errors of lifting by one, even if the body ignores it. Under $d$ binders a body index below $d$ stays fixed, an index above $d$ decreases by one and index $d$ selects the argument. For a free index of the argument the net shift is $1 + d - 1 = d$. The implementation checks the intermediate lift for overflow and shares the shifted argument at each depth. The reducer already validated the whole term, so it can skip the initial check."
+msgstr "本体が引数を使わなくても、`instantiate` はまず引数を 1 だけ引き上げるときのエラーを調べる。$d$ 個の束縛子の下では、本体の添字が $d$ 未満ならそのまま、$d$ より大きければ 1 減らし、$d$ なら引数で置き換える。引数の自由な添字の正味のシフト量は $1 + d - 1 = d$ となる。実装は途中の引き上げでのオーバーフローを検査し、各深さでシフト済みの引数を共有する。簡約器は項全体を検証済みなので最初の検査を省ける。"
+
+#: manual/design/debruijn.md:305
 msgid "`from_named` keeps, for each name, the levels of the enclosing binders of that name, and maps an occurrence under $n$ binders to $n - 1 - \\ell$ for the innermost level $\\ell$, the index of the nearest binder of that name. `to_named` names a binder with the first name of $x, x_1, x_2, \\dots$ that is neither free in the term ($F$) nor the name of an enclosing binder. Let $c_0, c_1, \\dots$ be the names of that sequence not in $F$. By induction on the level, the enclosing binders of a binder at level $n$ are named $c_0, \\dots, c_{n-1}$, so it gets $c_n$: the name depends only on the level and is computed once. Both translations are therefore linear in the size of the term (up to hashing), where a copy of the binder stack at each binder and a rescan of the candidate names made a chain of $n$ binders cost $O(n^2)$."
 msgstr "`from_named` は、各名前について、その名前をもつ外側の束縛子のレベルを保持し、$n$ 個の束縛子の下にある出現を、最内のレベル $\\ell$ すなわち同名の最も近い束縛子の添字として $n - 1 - \\ell$ に写す。`to_named` は、束縛子に、$x, x_1, x_2, \\dots$ のうち、項で自由でなく（$F$）、外側の束縛子の名前でもない最初の名前を付ける。この列のうち $F$ にない名前を $c_0, c_1, \\dots$ とする。レベルに関する帰納法により、レベル $n$ の束縛子の外側の束縛子は $c_0, \\dots, c_{n-1}$ と名付けられているので、それは $c_n$ を得る：名前はレベルだけに依存し、一度だけ計算される。したがってどちらの変換も、項のサイズに対して（ハッシュを除き）線形である。束縛子ごとに束縛子のスタックをコピーし、候補名を再走査すると、$n$ 個の束縛子の連鎖が $O(n^2)$ のコストになっていた。"
 
-#: manual/design/debruijn.md:310
+#: manual/design/debruijn.md:318
 msgid "*Reduction.* The recursive search of `reduce_once` tries a node, then its head, then its arguments from left to right, and enters binder bodies, and it contracts the first redex it meets: the first redex in pre-order. The loop walks the term in pre-order and keeps the path from the root, each ancestor with the child it descended into; when a leaf ends a branch it returns to the nearest application with an argument left. When it meets a redex it contracts it, then rebuilds the ancestors from the innermost outwards and prepends one frame per ancestor to the reduction path, which is the order in which the recursive calls return. The steps, their paths and their counts in `normalize` are therefore unchanged."
 msgstr "*簡約。* `reduce_once` の再帰的な探索は、ノード、次にその頭部、次に引数を左から右に試し、束縛子の本体にも入り、最初に出会った簡約基、すなわち前順で最初の簡約基を縮約する。ループは項を前順にたどり、根からの経路を、各祖先とそれが降りていった子とともに保持する。葉で枝が終わると、引数が残っている最も近い適用に戻る。簡約基に出会うとそれを縮約し、最内の祖先から外側へ祖先を再構築して、祖先ごとに 1 つのフレームを簡約経路の先頭に加える。これは再帰呼び出しが戻る順序である。したがって `normalize` のステップ、その経路、その個数は変わらない。"
 
-#: manual/design/debruijn.md:321
+#: manual/design/debruijn.md:329
 msgid "The tests in `src/debruijn/deep_test.mbt` run every operation on terms nested to depth 100 000 (application chains in head and in argument position, binder chains with indices that reach the outermost binder, and mixtures of these, well scoped and ill scoped) on every backend; before the change each of them overflowed the stack on js, wasm and wasm-gc."
 msgstr "`src/debruijn/deep_test.mbt` のテストは、すべてのバックエンドで、入れ子の深さ 100 000 の項（頭部や引数の位置にある適用の連鎖、最外の束縛子に届く添字をもつ束縛子の連鎖、およびそれらの組み合わせで、スコープ整合なものと不整合なもの）に対してすべての操作を実行する。この変更の前は、どれも js、wasm、wasm-gc でスタックがあふれていた。"
 
-#: manual/design/debruijn.md:329
+#: manual/design/debruijn.md:337
 msgid "`validate(from_named(t)) == Ok(())` for every named $t$."
 msgstr "すべての名前付き項 $t$ について `validate(from_named(t)) == Ok(())`。"
 
-#: manual/design/debruijn.md:330
+#: manual/design/debruijn.md:338
 msgid "Round trips (1)–(3) above; `==` on well-scoped `DbTerm` is alpha-equivalence."
 msgstr "上記の往復変換 (1)–(3)。スコープ整合な `DbTerm` 上の `==` は α同値である。"
 
-#: manual/design/debruijn.md:331
+#: manual/design/debruijn.md:339
 msgid "Lemma 2: on well-scoped input `instantiate` succeeds and preserves scope; `reduce_once` never returns `ScopeFailure`, and every reduct is well scoped. On ill-scoped input `reduce_once` and `normalize` return `ScopeFailure` with the error `validate` reports."
 msgstr "補題 2：スコープ整合な入力に対して `instantiate` は成功しスコープを保つ。`reduce_once` は決して `ScopeFailure` を返さず、すべての簡約結果はスコープ整合である。スコープ不整合な入力に対しては、`reduce_once` と `normalize` は `validate` が報告するエラーとともに `ScopeFailure` を返す。"
 
-#: manual/design/debruijn.md:335
+#: manual/design/debruijn.md:343
 msgid "`reduce_once` satisfies the one-redex contract of [rewrite](rewrite.md), with rule name `\"beta\"`."
 msgstr "`reduce_once` は [rewrite](rewrite.md) の単一簡約基契約を満たし、規則名は `\"beta\"` である。"
 
-#: manual/design/debruijn.md:337
+#: manual/design/debruijn.md:345
 msgid "`shift(t, 0, c) == Ok(t)` for every `t` without negative indices, and shifts with one cutoff compose (Lemma 1)."
 msgstr "負の添字を含まないすべての `t` について `shift(t, 0, c) == Ok(t)` であり、同じカットオフのシフトは合成できる（補題 1）。"
 
-#: manual/design/debruijn.md:339
+#: manual/design/debruijn.md:347
 msgid "`shift` never turns a free index into a bound one: if a free index would fall below its cutoff, it returns `Err(NegativeShift)`, and it rejects a negative cutoff, which would free bound indices, with `Err(NegativeCutoff)`."
 msgstr "`shift` は自由インデックスを束縛されたインデックスに変えることはない：自由インデックスがカットオフを下回る場合は `Err(NegativeShift)` を返し、束縛されたインデックスを自由にしてしまう負のカットオフは `Err(NegativeCutoff)` で拒否する。"
 
-#: manual/design/debruijn.md:343
-msgid "Cost: `shift`, `validate`, `from_named` and `to_named` are linear in the term size (the translations up to hashing of names). `substitute_bound` costs $O(|t| + m \\cdot |s|)$ for $m$ occurrences of the index, because each inserted copy is shifted. A `reduce_once` step costs one search plus one `instantiate`, plus building the reduction path, which has one frame per ancestor of the redex and is built with `@rewrite.ReductionPath::prepend`."
-msgstr "コスト：`shift`、`validate`、`from_named`、`to_named` は項のサイズに対して線形である（変換は名前のハッシュを除く）。添字が $m$ 回出現する場合、挿入される各コピーがシフトされるため、`substitute_bound` のコストは $O(|t| + m \\cdot |s|)$ である。`reduce_once` の 1 ステップのコストは探索 1 回と `instantiate` 1 回に、簡約経路の構築を加えたものである。簡約経路には簡約基の祖先ごとに 1 つのフレームがあり、`@rewrite.ReductionPath::prepend` で構築される。"
+#: manual/design/debruijn.md:351
+msgid "`shift`, `validate`, `from_named` and `to_named` are linear in the term size (the translations up to hashing of names). `substitute_bound` costs $O(|t| + k \\cdot |s|)$ up to hashing for $k$ distinct occurrence depths. `instantiate` also scans its argument once and can reuse the same argument at every depth if it has no free indices. A `reduce_once` step costs one search and one instantiation after validating the input, plus building the reduction path, which has one frame per ancestor of the redex and is built with `@rewrite.ReductionPath::prepend`."
+msgstr "`shift`、`validate`、`from_named`、`to_named` は項のサイズに対して線形である（変換では名前のハッシュを除く）。対象の添字が $k$ 通りの深さに現れる場合、ハッシュを除く `substitute_bound` のコストは $O(|t| + k \\cdot |s|)$ である。`instantiate` はさらに引数を 1 回走査し、自由な添字がなければ全ての深さで同じ引数を再利用できる。入力の検証後、`reduce_once` の 1 ステップには探索 1 回とインスタンス化 1 回に加えて簡約経路の構築が必要になる。経路には簡約基の祖先ごとに 1 つのフレームがあり、`@rewrite.ReductionPath::prepend` で構築される。"
 
-#: manual/design/debruijn.md:350
+#: manual/design/debruijn.md:360
 msgid "Stack: every operation uses a constant depth of host stack, whatever the nesting depth of the term; its pending work is kept in heap arrays with at most one entry per node."
 msgstr "スタック：すべての操作は、項の入れ子の深さによらず一定の深さのホストスタックを使う。保留中の作業はヒープ上の配列に保持され、ノードごとに高々 1 つのエントリである。"
 
-#: manual/design/debruijn.md:356
+#: manual/design/debruijn.md:366
 msgid "**Levels instead of indices in syntax.** Levels make weakening free but substitution under binders more complex; indices are the standard for syntax, and levels are used where they help (NbE)."
 msgstr "**構文で添字の代わりにレベルを使う。** レベルを使うと弱化はコストなしになるが、束縛子の下での代入が複雑になる。構文には添字が標準であり、レベルは役立つ場面（NbE）で用いる。"
 
-#: manual/design/debruijn.md:359
+#: manual/design/debruijn.md:369
 msgid "**Fully nameless free variables.** Free variables are kept as names so that open terms from users and downstream ASTs need no global variable numbering, and so that `to_named` can restore them exactly."
 msgstr "**完全に名前なしの自由変数。** 自由変数は名前のまま保持される。これにより、ユーザーや下流の AST からの開いた項に大域的な変数番号付けが不要となり、`to_named` がそれらを正確に復元できる。"
 
-#: manual/design/debruijn.md:362
+#: manual/design/debruijn.md:372
 msgid "**Explicit substitutions.** A calculus with suspended substitutions avoids repeated shifting but complicates every consumer; the NbE package provides the efficient path instead."
 msgstr "**明示的代入。** 保留された代入をもつ計算体系は繰り返しのシフトを避けられるが、すべての利用側を複雑にする。代わりに効率的な経路は NbE パッケージが提供する。"
 
-#: manual/design/debruijn.md:368
+#: manual/design/debruijn.md:378
 msgid "Binder names are not preserved: `to_named` chooses `x`, `x_1`, …."
 msgstr "束縛子名は保存されない：`to_named` は `x`、`x_1`、… を選ぶ。"
 
-#: manual/design/debruijn.md:369
+#: manual/design/debruijn.md:379
 msgid "`shift`, `substitute_bound` and `instantiate` operate on open terms and do not detect dangling indices; the reducers and `validate` do."
 msgstr "`shift`、`substitute_bound`、`instantiate` は開いた項を扱い、ぶら下がったインデックスを検出しない。簡約器と `validate` は検出する。"
 
-#: manual/design/debruijn.md:371
+#: manual/design/debruijn.md:381
 msgid "An empty application `Apply(h, [])` is read as `h` when a redex is matched, so it never hides a redex, but `reduce_once` leaves the node in place, whereas [utlc/nbe](utlc/nbe.md) drops it from its normal forms."
 msgstr "空の適用 `Apply(h, [])` は簡約基の照合で `h` と読まれるので、決して簡約基を隠さない。ただし `reduce_once` はそのノードを残し、[utlc/nbe](utlc/nbe.md) は正規形からそれを取り除く。"
 
-#: manual/design/debruijn.md:374
+#: manual/design/debruijn.md:384
 msgid "Only beta is implemented; there is no eta rule for De Bruijn terms."
 msgstr "実装されているのは β のみであり、De Bruijn 項に対する η 規則はない。"
 
-#: manual/design/debruijn.md:375
+#: manual/design/debruijn.md:385
 msgid "Values are opaque; their contents are never shifted."
 msgstr "値は不透明であり、その内容がシフトされることはない。"
 
-#: manual/design/debruijn.md:376
+#: manual/design/debruijn.md:386
 msgid "The derived `Debug` of `DbTerm` (and of the result types that contain one) recurses over the term, so printing a deeply nested term can overflow the host stack on js, wasm and wasm-gc. Every other operation, `==` included, handles any nesting depth."
 msgstr "`DbTerm`（およびそれを含む結果型）の派生した `Debug` は項を再帰的にたどるので、深く入れ子になった項を出力すると、js、wasm、wasm-gc でホストスタックがあふれることがある。それ以外のすべての操作は、`==` を含め、任意の入れ子の深さを扱える。"
 
@@ -2662,10 +2663,8 @@ msgid "In a `ReductionTrace` the final term of `result` is the last `after` (or 
 msgstr "`ReductionTrace` において、`result` の最終項は最後の `after`（ステップがなければ `initial`）であり、記録されたステップの数は `result` の数に等しい。このパッケージと [eval](eval.md) のすべての走査のようにステップ関数が自分の入力を `before` として報告するなら、さらに `steps[0].before = initial` かつ `steps[i].after = steps[i+1].before` である。`trace` はステップ関数が返したものを記録し、これを検査しない。"
 
 #: manual/design/rewrite.md:274
-#, fuzzy
-#| msgid "`ReductionPath` and `ReductionTrace` are abstract and their accessors return copies of the stored arrays, so a path or a trace cannot change after it is built and the laws above, once true of it, stay true."
 msgid "`ReductionPath` and `ReductionTrace` are abstract and their accessors return copies of the stored arrays, so a path or a trace cannot change after it is built and the laws above, once true of it, stay true. Paths share their frame array, but a path reads only its own prefix and entries are never changed once pushed."
-msgstr "`ReductionPath` と `ReductionTrace` は抽象型であり、そのアクセサは格納された配列のコピーを返す。したがってパスやトレースは作られた後に変わらず、上の法則が一度成り立てば成り立ち続ける。"
+msgstr "`ReductionPath` と `ReductionTrace` は抽象型であり、そのアクセサは格納された配列のコピーを返す。したがってパスやトレースは作られた後に変わらず、上の法則が一度成り立てば成り立ち続ける。パスはフレーム配列を共有する。各パスが読むのは自分に対応する接頭部だけであり、一度追加した要素は変更しない。"
 
 #: manual/design/rewrite.md:279
 msgid "The traversals use a constant host stack depth; a redex nested 100 000 levels deep is found and rewritten on every backend (`src/rewrite/deep_test.mbt`)."
@@ -2676,10 +2675,8 @@ msgid "**What is not checked.** The package does not decide termination or confl
 msgstr "**検査されないこと。** このパッケージは規則の停止性や合流性を判定しない。規則が合流的であれば、停止するすべての戦略は同じ正規形に到達する。そうでなければ、異なる戦略が正当に異なる正規形を返すことがあり、トレースがその理由を示す。"
 
 #: manual/design/rewrite.md:288
-#, fuzzy
-#| msgid "Cost: one step costs $O(n)$ rule attempts for a term of size $n$, plus rebuilding the path; normalizing in $k$ steps costs $O(k \\cdot n)$ rule attempts."
 msgid "Cost: one step costs $O(n)$ rule attempts for a term of size $n$, plus rebuilding the path, $O(d)$ for a redex at depth $d$ (and the copies of the argument arrays on it); normalizing in $k$ steps costs $O(k \\cdot n)$ rule attempts."
-msgstr "コスト：サイズ $n$ の項に対して 1 ステップは $O(n)$ 回の規則試行と経路の再構築を要する。$k$ ステップでの正規化は $O(k \\cdot n)$ 回の規則試行を要する。"
+msgstr "サイズ $n$ の項に対して 1 ステップで規則の適用を $O(n)$ 回試みる。さらに簡約基が深さ $d$ にある場合、経路の再構築に $O(d)$ の時間と経路上の引数配列をコピーする時間がかかる。$k$ ステップでの正規化では規則の適用を $O(k \\cdot n)$ 回試みる。"
 
 #: manual/design/rewrite.md:295
 msgid "**In-place or memoized rewriting.** Faster, but loses `before` and the path, and conflicts with immutable terms."
@@ -2890,8 +2887,8 @@ msgid "The semantic domain interprets each type:"
 msgstr "意味領域は各型を次のように解釈する。"
 
 #: manual/design/stlc.md:310
-msgid "where a closure stores a lambda body with its environment and its type, and a semantic neutral is a free variable, a constant, or a neutral applied to a value together with the value's type. Evaluation $\\llbracket t \\rrbracket\\rho$ maps variables through the environment, lambdas to closures, constants to neutrals, and applies closures by evaluating their bodies (call by value, which is safe because evaluation of typed terms terminates). Reflection $\\uparrow^\\tau$ embeds a neutral as a value; here it is the identity on neutrals, because all eta expansion is deferred to reification. Reification $\\downarrow^\\tau : V_\\tau \\to \\mathit{Nf}^\\tau$ is"
-msgstr "ここでクロージャはラムダ本体をその環境と型とともに保持し、意味的な中立項は自由変数、定数、または中立項を値に適用したもの（その値の型も併せて保持する）である。評価 $\\llbracket t \\rrbracket\\rho$ は変数を環境を通じて写し、ラムダをクロージャに、定数を中立項に写し、クロージャはその本体を評価することで適用する（値呼び。型付き項の評価は停止するので安全である）。反映 $\\uparrow^\\tau$ は中立項を値として埋め込む。ここでは中立項上の恒等写像である。η展開はすべて具象化（reification）まで遅延されるからである。具象化 $\\downarrow^\\tau : V_\\tau \\to \\mathit{Nf}^\\tau$ は次のとおりである。"
+msgid "where a closure stores the plan for a lambda body and its environment, and a semantic neutral is a free variable, a constant, or a neutral applied to a value together with the value's type. Evaluation $\\llbracket t \\rrbracket\\rho$ maps variables through the environment, lambdas to closures, constants to neutrals, and applies closures by evaluating their bodies (call by value, which is safe because evaluation of typed terms terminates). Reflection $\\uparrow^\\tau$ embeds a neutral as a value; here it is the identity on neutrals, because all eta expansion is deferred to reification. Reification $\\downarrow^\\tau : V_\\tau \\to \\mathit{Nf}^\\tau$ is"
+msgstr "ここでクロージャはラムダ本体の実行計画とその環境を保持し、意味的な中立項は自由変数、定数、または中立項を値に適用したもの（その値の型も併せて保持する）である。評価 $\\llbracket t \\rrbracket\\rho$ は変数を環境を通じて写し、ラムダをクロージャに、定数を中立項に写し、クロージャはその本体を評価することで適用する（値呼び。型付き項の評価は停止するので安全である）。反映 $\\uparrow^\\tau$ は中立項を値として埋め込む。ここでは中立項上の恒等写像である。η展開はすべて具象化（reification）まで遅延されるからである。具象化 $\\downarrow^\\tau : V_\\tau \\to \\mathit{Nf}^\\tau$ は次のとおりである。"
 
 #: manual/design/stlc.md:330
 msgid "and the normal form of $\\Gamma \\vdash t : \\tau$ is $\\downarrow^\\tau \\llbracket t \\rrbracket \\rho_\\Gamma$, where $\\rho_\\Gamma$ maps each $x{:}\\sigma \\in \\Gamma$ to $\\uparrow^\\sigma x$. Reifying at an arrow type applies the value to a fresh variable, which performs eta expansion; a neutral application records the domain type of its argument so that the argument can be reified at the right type later.[^bs]"
@@ -2926,12 +2923,12 @@ msgid "**Problem.** Written as host functions, the checker (`infer`, `check`, th
 msgstr "**問題。** ホスト関数として書くと、型検査器（`infer`、`check`、それらのスパイン版、および $\\textsc{App}$ の引数を処理するループ）、型付き評価、読み戻し、導出された型の等価性は、項、型、または正規形の各階層で再帰する。js、wasm、wasm-gc のスタックは数千階層であふれるため、深い束縛子や引数位置、長いカリー化スパイン、入れ子の簡約基、定義域に入れ子の型でパッケージがクラッシュしていた（issue #13）。"
 
 #: manual/design/stlc.md:396
-msgid "**Choice.** Each of the three algorithms runs as one loop over an explicit continuation, like the untyped evaluator of [utlc/nbe](utlc/nbe.md): a control says what to compute next, and a stack of frames in the heap holds the rest of the callers. A call in tail position replaces the control; a call whose result is still needed first pushes a frame for the rest of its caller. The single bidirectional machine is `build_typed_plan`, with `PlanControl` and `PlanFrame` in the code. `infer` starts it in inference mode and returns the plan's type; `check` starts it in checking mode and discards the plan; `normalize_eta_long` starts it in checking mode and evaluates the plan. Their typing rules and first-error order cannot diverge through separate implementations (#32)."
-msgstr "**選択。** 三つのアルゴリズムはそれぞれ、[utlc/nbe](utlc/nbe.md) の型なし評価器と同様に、明示的な継続に対する一つのループとして動く。制御は次の計算を指定し、ヒープのフレームスタックは呼び出し元の残りを保持する。末尾呼び出しは制御を置き換え、結果が必要な呼び出しは先に残りの処理のフレームを積む。唯一の双方向型付け機械は `build_typed_plan` で、コードでは `PlanControl` と `PlanFrame` を使う。`infer` は推論モードで起動して計画の型を返し、`check` は検査モードで起動して計画を破棄し、`normalize_eta_long` は検査モードで起動して計画を評価する。独立した実装による型規則と最初のエラー順序の乖離は起きない（#32）。"
+msgid "**Choice.** Each of the three algorithms runs as one loop over an explicit continuation, like the untyped evaluator of [utlc/nbe](utlc/nbe.md): a control says what to compute next, and a stack of frames in the heap holds the rest of the callers. A call in tail position replaces the control; a call whose result is still needed first pushes a frame for the rest of its caller. The single bidirectional machine is `build_typed_plan`, with `PlanControl` and `PlanFrame` in the code. `infer` selects inference mode and `check` selects checking mode. Both leave plan recording disabled. `normalize_eta_long` selects checking mode and records a plan for evaluation. All three calls use the same rules and report the same first error for a given mode (#32)."
+msgstr "**選択。** 三つのアルゴリズムはそれぞれ、[utlc/nbe](utlc/nbe.md) の型なし評価器と同様に、明示的な継続に対する一つのループとして動く。制御は次の計算を指定し、ヒープのフレームスタックは呼び出し元の残りを保持する。末尾呼び出しは制御を置き換え、結果が必要な呼び出しは先に残りの処理のフレームを積む。唯一の双方向型付け機械は `build_typed_plan` で、コードでは `PlanControl` と `PlanFrame` を使う。`infer` は推論モード、`check` は検査モードを選び、どちらも計画を記録しない。`normalize_eta_long` は検査モードを選び、評価用の計画を記録する。三つとも同じ型規則を使い、最初のエラーを同じ順序で決める（#32）。"
 
 #: manual/design/stlc.md:408
-msgid "The machine flattens each application spine, infers a non-lambda head, checks its operands in order and compares the result with the expected type when checking. A lambda body is checked against the codomain of its expected arrow. A redex parameter is renamed apart before its first argument is inferred; only after inference succeeds does `redex_finish` flatten the body and join the trailing arguments. The remaining spine continues in its original mode. Assembly frames record checked lambdas, applications and strict lets without introducing new failures. All pending work lives in heap arrays."
-msgstr "機械は各適用スパインを平坦化し、lambda 以外の頭部を推論し、引数を順に検査し、検査モードでは結果を期待型と比較する。lambda の本体は期待する矢印の終域に対して検査する。redex のパラメータは最初の引数の推論前に別名にし、推論成功後だけ `redex_finish` が本体を平坦化して後続引数を結合する。残りのスパインは元のモードで処理する。組み立てフレームは検査済みの lambda、適用、厳格な let を記録し、新たな失敗を導入しない。保留中の仕事はすべてヒープ配列に保持する。"
+msgid "The machine flattens each application spine, infers a non-lambda head, checks its operands in order and compares the result with the expected type when checking. A lambda body is checked against the codomain of its expected arrow. For a redex it infers the first argument before inspecting the body. The body's arguments go on top of the remaining spine, each batch paired with its original context. The machine continues in its original mode. Assembly frames record checked lambdas, applications and strict lets when requested. All pending work lives in heap arrays."
+msgstr "機械は各適用スパインを平坦化し、lambda 以外の頭部を推論し、引数を順に検査し、検査モードでは結果を期待型と比較する。lambda の本体は期待する矢印の終域に対して検査する。簡約基では、本体を調べる前に最初の引数の型を推論する。本体の引数を残りのスパインの上に積み、引数のまとまりごとに元の文脈を保持する。機械は元のモードで処理を続ける。計画を記録するときは組み立てフレームが検査済みの lambda、適用、厳格な let を記録する。保留中の処理はすべてヒープ配列に保持する。"
 
 #: manual/design/stlc.md:417
 msgid "Typed evaluation runs the private plan. Its controls evaluate a plan, apply a semantic value, or return a value; its frames wait for a function, an operand, or a strict-let argument. Applying a closure and entering a strict-let body are tail calls. Readback retains controls for $\\downarrow^\\tau$, for $\\mathrm{quote}$ and for returning a term, and frames for a binder, an argument still to read back, and a function waiting for its argument."
@@ -2958,90 +2955,90 @@ msgid "The former evaluator reconstructed the type of each redex head by inferri
 msgstr "以前の評価器は、各 redex の最初の引数を再推論して頭部の型を再構築していた。引数位置に入れ子になった恒等 redex では、最初の検査が成功した後も、大きさ $n, n-1, \\ldots, 1$ の接尾部分を繰り返し訪問していた。PR #30 は引数の再検査を除いたが、この二次走査の原因は残っていた。"
 
 #: manual/design/stlc.md:460
-msgid "`build_typed_plan` now performs the bidirectional checking rules while recording a private `TypedPlan`. Values and variables record their inferred type; lambdas record their expected arrow and checked body; each application records its domain and checked operand. The redex rule records a strict let: first evaluate the inferred argument, bind the renamed parameter, then run the plan for the body joined with the trailing arguments. The public syntax, `check` and `infer` APIs are unchanged. Evaluation and closure application execute these plans and never call `check` or `infer`."
-msgstr "`build_typed_plan` は双方向検査規則を実行しながら、非公開の `TypedPlan` を記録する。値と変数は推論された型を、lambda は期待する矢印型と検査済みの本体を、各適用は定義域と検査済みの引数を記録する。redex 規則は厳格な let を記録する。まず推論済みの引数を評価し、改名したパラメータを束縛して、本体と後続引数を結合した計画を実行する。公開構文と `check`・`infer` API は変わらない。評価とクロージャ適用は計画を実行し、`check` や `infer` を呼ばない。"
+msgid "`build_typed_plan` returns a type and an optional execution plan. A variable records its level in the context, counting from the outermost binding. An application records the domain type for readback. Applications and strict lets also record the context length of their operand. Evaluation and closure application use these instructions without calling `check` or `infer`."
+msgstr "`build_typed_plan` は型と、必要に応じて実行計画を返す。変数には最も外側の束縛から数えた文脈内のレベルを記録する。適用には読み戻しに必要な定義域の型を記録する。適用と厳格な let にはオペランドの文脈の長さも記録する。評価とクロージャ適用はこれらの指示を使い、`check` や `infer` を呼び出さない。"
 
-#: manual/design/stlc.md:469
-msgid "**Error correspondence.** Erase the plan returned by each control to its type (for inference) or successful check (for checking). `PlanHead`, `PlanArgument` and `PlanCompare` perform the same head inference, argument check and type comparison prescribed by the bidirectional rules. `PlanRedexFirst` renames before inferring the first argument, calls `redex_finish` only after it succeeds, and continues the remaining spine in the original inference/checking mode. `PlanBindBody` and `PlanRedexRest` only assemble successful plans; neither can fail. Induction over machine transitions therefore gives the same acceptance and first `TypeError` as the original checker. Public `check` and `normalize_eta_long` now start this same machine in the same checking mode (#32), so their typing acceptance and first error have one implementation. The frozen baseline remains available for compatibility comparisons."
-msgstr "**エラーの対応。** 各制御が返す計画を、その型（推論時）または検査成功（検査時）に消去する。`PlanHead`、`PlanArgument`、`PlanCompare` は双方向規則が定める頭部推論、引数検査、型比較を行う。`PlanRedexFirst` は最初の引数の推論前に改名し、成功した後だけ `redex_finish` を呼び、元の推論・検査モードで残りのスパインを処理する。`PlanBindBody` と `PlanRedexRest` は成功した計画を組み立てるだけで、失敗しない。機械の遷移に関する帰納法により、元の検査器と同じ受理条件および最初の `TypeError` が得られる。公開 `check` と `normalize_eta_long` は同じ機械を同じ検査モードで起動する（#32）ため、型の受理条件と最初のエラーは一つの実装に従う。固定した基準実装は互換性比較に使える。"
+#: manual/design/stlc.md:466
+msgid "**Error correspondence.** Plan recording affects only the assembly of successful results. `PlanRedexFirst` waits for inference of the first argument before inspecting the body, including checking its spine for empty applications. The machine then resumes the original checking or inference mode. Operands are checked left to right before the final type comparison. These are the same premises in the same order as the bidirectional rules, so both settings of the recording flag return the same first error."
+msgstr "**エラーの対応。** 計画の記録は成功した結果の組み立てだけに影響する。`PlanRedexFirst` は最初の引数の推論を待ってから本体を調べ、そのスパインに空の適用がないかも確認する。機械はその後、元の検査モードまたは推論モードに戻る。最終的な型比較の前にオペランドを左から右に検査する。前提とその順序は双方向規則と同じなので、計画の記録の有無にかかわらず最初のエラーは一致する。"
 
-#: manual/design/stlc.md:482
-msgid "**Semantic correspondence.** A planned application evaluates its function, then its operand, then applies the value. A planned redex implements $(\\lambda x.b)\\,a_1\\,a_2\\cdots a_n$ by evaluating $a_1$ and continuing $b\\,a_2\\cdots a_n$ under its value. The existing capture-avoidance step renames $x$ away from the free variables of every trailing argument; adding that binding therefore leaves their meanings unchanged (environment weakening). Induction on the successful typing derivation relates the plan to the source term in the same STLC semantic domain. Readback is unchanged. Environment entries retain both the internal lookup name and its source name: internal capture-avoidance names must not occupy additional output binder candidates. Source names are already in the initial avoidance set. These are structural arguments, not machine-checked proofs."
-msgstr "**意味の対応。** 計画の適用は関数、引数の順に評価し、得た値を適用する。計画の redex は $a_1$ を評価し、その値を束縛した環境で $b\\,a_2\\cdots a_n$ を続けることで $(\\lambda x.b)\\,a_1\\,a_2\\cdots a_n$ を実装する。既存の捕獲回避手順は $x$ を各後続引数の自由変数と異なる名前にするため、その束縛を加えても引数の意味は変わらない（環境の弱化）。成功した型導出に関する帰納法により、計画と元の項を同じ STLC 意味領域で対応付ける。読み戻しは変わらない。環境要素は内部検索名と元の名前の両方を保持する。内部の捕獲回避名が、出力の束縛子候補を余分に占有してはならない。元の名前は初期回避集合に含まれる。これは構造的な議論であり、機械検証済みの証明ではない。"
+#: manual/design/stlc.md:474
+msgid "**Semantic correspondence.** In the redex rule above, renaming the parameter apart makes the new binding invisible to the trailing arguments. Keeping each argument's original context implements the same rule directly. A strict let extends the environment for the body. Each operand runs in the prefix of the environment with the length recorded at its source. Since the checker and evaluator extend their contexts in the same order, the recorded level selects the same binding even under shadowing. Closures created in a trailing argument also capture the correct prefix. The initial readback set contains every source and context name, so it already covers all closure binders. This establishes the correspondence by structural reasoning."
+msgstr "**意味の対応。** 上の簡約基の規則でパラメータの名前を変えると、新しい束縛は後続の引数から見えなくなる。各引数の元の文脈を保つことで同じ規則を直接実装できる。厳格な let は本体の環境を拡張する。各オペランドは、元の位置で記録した長さの環境の接頭部で実行される。検査器と評価器は同じ順に文脈を拡張するため、名前が隠蔽されても記録したレベルは同じ束縛を選ぶ。後続引数の中で作られたクロージャも正しい接頭部を捕捉する。読み戻しの初期集合には元の項と文脈に現れるすべての名前が含まれ、全クロージャの束縛子を既に網羅する。これで構造に沿って対応が示される。"
 
-#: manual/design/stlc.md:495
-msgid "**Cost and limits.** Each successful typing visit creates a constant number of plan nodes; $p$ such visits add $O(p)$ plan storage and $O(d)$ pending frames at traversal depth $d$. Public `infer` and `check` also build a plan and discard it, adding $O(p)$ temporary plan storage compared with the former checker. This allocation is the explicit tradeoff for one rule implementation (#32); no allocation-free checking mode is provided. The retained plan can live as long as a closure. Evaluation traverses plans without the repeated type-inference suffixes. For the nested identity-redex regression with fixed signature and empty initial context, checking, plan construction and evaluation take $O(n)$ work and $O(n)$ heap storage. This is not a linear-time bound for arbitrary STLC normalization: reduction can duplicate work and normal forms can grow; context lookup, branch-prefix copies, type equality, spine copying and name analysis retain their existing costs. In particular, capture avoidance may scan trailing arguments at multiple redexes, and name collection for closure readback is unchanged."
-msgstr "**コストと限界。** 成功した各型付け訪問は定数個の計画ノードを作る。$p$ 回の訪問に対して計画の追加領域は $O(p)$、走査深度 $d$ に対して保留フレームは $O(d)$ である。公開 `infer` と `check` も計画を構築して破棄するため、以前の検査器と比べて $O(p)$ の一時的な計画領域が加わる。この割り当ては規則実装を統一する明示的なトレードオフである（#32）。計画を割り当てない検査モードは提供しない。保持した計画はクロージャと同じ期間生存し得る。評価は計画を走査し、接尾部分の型推論を繰り返さない。固定されたシグネチャと空の初期コンテキストによる入れ子の恒等 redex 回帰では、検査・計画構築・評価の仕事量とヒープ領域は $O(n)$ である。これは任意の STLC 正規化の線形時間上限ではない。簡約は仕事を複製し、正規形は増大し得る。コンテキスト検索、分岐の接頭部分コピー、型の等価比較、スパインコピー、名前解析の既存コストは残る。特に捕獲回避は複数の redex で後続引数を走査し得る。クロージャの読み戻しでの名前収集も変わらない。"
+#: manual/design/stlc.md:486
+msgid "**Cost and limits.** A spine uses one cursor per application node. Each batch is pushed and popped once, and each argument is taken once. Consuming $n$ arguments in consecutive redexes takes $O(n)$ spine operations with no suffix copies or repeated free-variable scans. Evaluation reads a planned variable in constant time. For $p$ typing visits, normalization records $O(p)$ plan nodes. Standalone `check` and `infer` allocate no execution nodes. All modes need space for pending frames and typing contexts. Name lookup during checking, branch-prefix copies, type equality, readback and expansion of the normal form can still cost more than linear time."
+msgstr "**コストと限界。** スパインは適用ノードごとにカーソルを一つ持つ。引数のまとまりはそれぞれ 1 回ずつ積み下ろしされ、各引数を取り出すのは 1 回だけである。連続する簡約基で $n$ 個の引数を消費するには $O(n)$ 回のスパイン操作が必要で、接尾部のコピーや自由変数の反復走査は行わない。評価では計画内の変数を定数時間で読み取れる。型付けで $p$ 回訪問する場合、正規化は $O(p)$ 個の計画ノードを記録する。`check` と `infer` を単独で呼ぶと実行ノードは割り当てられない。どのモードでも保留中のフレームと型付け文脈に領域が必要である。検査時の名前検索、分岐した接頭部のコピー、型の等価性判定、読み戻し、正規形の展開には線形を超える時間がかかる場合がある。"
 
-#: manual/design/stlc.md:512
+#: manual/design/stlc.md:496
 msgid "**Evidence.** `src/stlc/issue27_test.mbt` covers 100,000 nested identity redexes, 100,000 neutral argument positions, first-error ordering and a capture case with exact binder-name comparison. `python3 tools/verify_stlc_plan.py --target all` compares 43,120 bounded term/type combinations per backend with the frozen PR #30 implementation at `db53d775e9248e8712a240adc8327be72675c80f`, including exact output names and error values. It also compares public `check` on those combinations and `infer` on all 8,624 generated terms. It requires that Git object locally and removes its temporary oracle afterward. The corpus is finite; it supports compatibility but does not establish a universal theorem."
 msgstr "**検証結果。** `src/stlc/issue27_test.mbt` は 100,000 段の恒等 redex、100,000 段の中立的な引数位置、最初のエラーの順序、および束縛子名を厳密に比較する捕獲ケースを扱う。`python3 tools/verify_stlc_plan.py --target all` は各バックエンドで 43,120 個の有界な項・型の組を、コミット `db53d775e9248e8712a240adc8327be72675c80f` に固定した PR #30 の実装と比較する。出力名とエラー値も厳密に比較する。これらの組に対する公開 `check` と、生成した全 8,624 項に対する `infer` も比較する。その Git オブジェクトがローカルに必要であり、一時的な比較実装は実行後に削除する。コーパスは有限で、互換性を裏付けるが普遍的な定理を確立するものではない。"
 
-#: manual/design/stlc.md:524
+#: manual/design/stlc.md:508
 msgid "`check` and `infer` terminate; on success, the term is declaratively typable at the reported type (soundness theorem). The regression tests include redexes whose parameter occurs free in a trailing argument."
 msgstr "`check` と `infer` は停止する。成功した場合、その項は報告された型で宣言的に型付け可能である（健全性定理）。回帰テストには、パラメータが後続の引数に自由に現れる簡約基が含まれる。"
 
-#: manual/design/stlc.md:527
+#: manual/design/stlc.md:511
 msgid "`check` accepts every well-typed beta-normal term, and every well-typed term in which each argument given to a lambda head is inferable, including redexes that return a lambda."
 msgstr "`check` は、型の付くすべての β 正規な項と、ラムダの先頭に渡される各引数が推論可能である型の付くすべての項（ラムダを返す簡約基を含む）を受理する。"
 
-#: manual/design/stlc.md:530
+#: manual/design/stlc.md:514
 msgid "`normalize_eta_long` returns `Ok` exactly for terms that `check` accepts; its result is in $\\mathit{Nf}^\\tau$, is $\\beta\\eta$-equal to the input, and is the same (up to $=_\\alpha$) for $\\beta\\eta$-equal inputs."
 msgstr "`normalize_eta_long` はちょうど `check` が受理する項に対して `Ok` を返す。その結果は $\\mathit{Nf}^\\tau$ に属し、入力と $\\beta\\eta$ 等しく、$\\beta\\eta$ 等しい入力に対しては（$=_\\alpha$ を除いて）同じである。"
 
-#: manual/design/stlc.md:534
+#: manual/design/stlc.md:518
 msgid "`normalize_checked` returns `Err` before any reduction for ill-typed input."
 msgstr "型の誤った入力に対して、`normalize_checked` は簡約を行う前に `Err` を返す。"
 
-#: manual/design/stlc.md:535
+#: manual/design/stlc.md:519
 msgid "`NormalizationError` signals a violated internal invariant and is not produced for checked input."
 msgstr "`NormalizationError` は内部不変条件の違反を示し、検査済みの入力に対しては生じない。"
 
-#: manual/design/stlc.md:537
+#: manual/design/stlc.md:521
 msgid "`check`, `infer`, `normalize_checked`, `normalize_eta_long` and `==` on types use a constant host stack depth; terms and types nested 100 000 levels deep are handled on every backend (`src/stlc/deep_test.mbt`)."
 msgstr "`check`、`infer`、`normalize_checked`、`normalize_eta_long`、および型に対する `==` が使うホストスタックの深さは一定である。どのバックエンドでも 100 000 階層入れ子になった項と型を扱う（`src/stlc/deep_test.mbt`）。"
 
-#: manual/design/stlc.md:541
+#: manual/design/stlc.md:525
 msgid "The tests in `src/stlc/stlc_test.mbt` cover typing and rejection, shadowing, eta expansion of open variables and of constants (including nested arrow types and higher-order arguments), agreement of the two normalizers on small terms, and agreement of `check` and `normalize_eta_long` on redexes with curried heads, mixed flat and nested spines, and bodies that consume the outer arguments. They also cover redexes checked against an arrow ($\\textsc{Redex}^{\\Leftarrow}$): redexes that return a lambda, alone and as arguments, in curried and flat spines, nested ones, the renaming shape above in checking mode, and ill-typed variants that are still rejected."
 msgstr "`src/stlc/stlc_test.mbt` のテストは、型付けと拒否、シャドーイング、開いた変数および定数の η展開（入れ子の矢印型や高階の引数を含む）、小さな項における二つの正規化器の一致、そしてカリー化された先頭、平坦なスパインと入れ子のスパインの混在、外側の引数を消費する本体を持つ簡約基における `check` と `normalize_eta_long` の一致を扱う。さらに、矢印型に対して検査される簡約基（$\\textsc{Redex}^{\\Leftarrow}$）も扱う。ラムダを返す簡約基（単独の場合と引数の場合）、カリー化されたスパインと平坦なスパイン、入れ子の簡約基、検査モードにおける上の名前替えの形、そして依然として拒否される型の誤った変種である。"
 
-#: manual/design/stlc.md:553
+#: manual/design/stlc.md:537
 msgid "**Church-style annotated lambdas.** Annotations would make inference complete but change the shared `Term` syntax; the bidirectional checker keeps terms unannotated."
 msgstr "**Church 流の注釈付きラムダ。** 注釈があれば型推論は完全になるが、共有の `Term` 構文を変えてしまう。双方向型検査器は項を注釈なしのまま保つ。"
 
-#: manual/design/stlc.md:556
+#: manual/design/stlc.md:540
 msgid "**Hindley–Milner inference.** Unification would infer types of unannotated lambdas, but polymorphism and type variables are beyond this calculus."
 msgstr "**Hindley–Milner 型推論。** 単一化により注釈なしラムダの型を推論できるが、多相性と型変数はこの計算の範囲外である。"
 
-#: manual/design/stlc.md:558
+#: manual/design/stlc.md:542
 msgid "**Fuel for typed NbE.** Unnecessary by strong normalization; the untyped [utlc/nbe](utlc/nbe.md) keeps fuel because it needs it."
 msgstr "**型付き NbE の燃料。** 強正規化性により不要である。型なしの [utlc/nbe](utlc/nbe.md) が燃料を保持するのは、それが必要だからである。"
 
-#: manual/design/stlc.md:560
+#: manual/design/stlc.md:544
 msgid "**Eta for the unit type.** Implementable by reifying every neutral of type $\\mathsf{Unit}$ as $()$; not done, so that neutrals stay observable. The decided equality is $\\beta\\eta$ for arrows only."
 msgstr "**unit 型の η。** $\\mathsf{Unit}$ 型のすべての中立項を $()$ として具象化すれば実装できるが、中立項を観測可能に保つため行っていない。決定される等価性は矢印型に対する $\\beta\\eta$ のみである。"
 
-#: manual/design/stlc.md:566
+#: manual/design/stlc.md:550
 msgid "Types are $b$, $\\mathsf{Unit}$ and arrows: no products, sums, polymorphism or dependent types."
 msgstr "型は $b$、$\\mathsf{Unit}$、矢印型のみである。直積、直和、多相性、依存型はない。"
 
-#: manual/design/stlc.md:568
+#: manual/design/stlc.md:552
 msgid "No unit eta; normal forms are eta-long for arrow types only."
 msgstr "unit 型の η はない。正規形が η 長であるのは矢印型についてのみである。"
 
-#: manual/design/stlc.md:569
+#: manual/design/stlc.md:553
 msgid "Constants are opaque: there are no delta rules."
 msgstr "定数は不透明である。δ 規則はない。"
 
-#: manual/design/stlc.md:570
+#: manual/design/stlc.md:554
 msgid "`normalize_checked` is bounded by a step limit because it reuses the untyped reducer."
 msgstr "`normalize_checked` は型なし簡約器を再利用するため、ステップ数の上限に縛られる。"
 
-#: manual/design/stlc.md:572
-msgid "`normalize_eta_long` executes a plan produced by one checking pass, with no type inference during evaluation (#27). It does not promise linear time for arbitrary terms: reduction, context lookup, capture avoidance, spine copying and readback can still require more work than the input size."
-msgstr "`normalize_eta_long` は一度の検査で作られた計画を実行し、評価中に型推論を行わない（#27）。任意の項に対する線形時間は保証しない。簡約、コンテキスト検索、捕獲回避、スパインコピー、読み戻しは入力サイズを超える仕事を要し得る。"
+#: manual/design/stlc.md:556
+msgid "`normalize_eta_long` executes a plan produced by one checking pass, with no type inference during evaluation (#27). It does not promise linear time for arbitrary terms. Reduction, context lookup, copying branched prefixes and readback can still require more work than the input size."
+msgstr "`normalize_eta_long` は一度の検査で作られた計画を実行し、評価中に型推論を行わない（#27）。任意の項に対する線形時間は保証しない。簡約、文脈検索、分岐した接頭部のコピー、読み戻しに必要な処理量は入力サイズを超えることがある。"
 
-#: manual/design/stlc.md:576
+#: manual/design/stlc.md:560
 msgid "`Debug` of a deep term, type or error recurses and can overflow the stack."
 msgstr "深い項、型、またはエラーに対する `Debug` は再帰し、スタックを使い切ることがある。"
 
@@ -3314,75 +3311,79 @@ msgid "Cost"
 msgstr "コスト"
 
 #: manual/design/substitution.md:319
-msgid "`apply` computes the free variables of every replacement once. At each binder it removes one entry from the substitution and looks for entries whose replacement has the binder free; only if there is one does it compute the free variables of the body (see the capture test below). So a term of size $n$ costs $O(n \\cdot |\\sigma|)$ besides the free variables of the replacements, and each binder that is a candidate for capture adds one traversal of its body, each renamed binder one more. `then` costs one `apply` and one `set` per entry of `self`, so $O(k^2)$ entry copies for $k$ entries besides the applications."
-msgstr "`apply` はすべての置き換え項の自由変数を一度だけ計算する。各束縛子で代入から 1 つのエントリを取り除き、置き換え項にその束縛子が自由に現れるエントリを探す。そのようなエントリがあるときに限り本体の自由変数を計算する（後述の捕獲判定を参照）。したがって、サイズ $n$ の項のコストは、置き換え項の自由変数を除き $O(n \\cdot |\\sigma|)$ であり、捕獲の候補となる束縛子ごとに本体の走査が一回、名前替えされる束縛子ごとにさらに一回加わる。`then` のコストは `self` のエントリごとに `apply` 一回と `set` 一回であり、$k$ 個のエントリに対して適用とは別に $O(k^2)$ 回のエントリのコピーとなる。"
+msgid "`apply` looks up a single source directly and indexes larger domains by name. It computes replacement free variables at most once per call, only when a binder needs them. A possible capture triggers one analysis of the body, including its nested binders. The work also depends on the cost of merging name sets, checking candidate sources and finding fresh names. `then` reuses the second substitution's lookup tables across the first substitution's replacements. It builds the result in insertion order, appending only the entries whose keys are absent from the first domain."
+msgstr "`apply` は置換元が一つなら直接検索し、定義域が大きければ名前で索引を作る。置換項の自由変数は束縛子が必要とするときだけ、呼び出しごとに高々 1 回計算する。捕獲の可能性があると、本体を入れ子の束縛子も含めて 1 回解析する。処理量は名前集合の併合、置換元の候補の検査、新しい名前の探索のコストにも依存する。`then` は最初の代入の各置換項を処理するとき、二つ目の代入の検索表を再利用する。挿入順に結果を構築し、最初の定義域にキーがない項目だけを追加する。"
 
-#: manual/design/substitution.md:329
+#: manual/design/substitution.md:328
 msgid "Generic substitution"
 msgstr "ジェネリックな代入"
 
-#: manual/design/substitution.md:331
+#: manual/design/substitution.md:330
 msgid "`GenericSubstitution::apply_once` is the same definition with every constructor replaced by its `BindingSyntax` counterpart. Reading a node through its view gives a named term, so Lemmas 0–3 hold for any implementation that satisfies the view laws of the [adapter design](adapter.md). On `Term[T]` the two algorithms coincide."
 msgstr "`GenericSubstitution::apply_once` は、各構成子を対応する `BindingSyntax` のものに置き換えた同じ定義である。ノードをそのビューを通して読むと名前付きの項が得られるので、補題 0–3 は [adapter の設計](adapter.md) のビュー法則を満たす任意の実装について成り立つ。`Term[T]` 上では二つのアルゴリズムは一致する。"
 
-#: manual/design/substitution.md:337
+#: manual/design/substitution.md:336
 #: manual/design/syntax.md:287
 msgid "Traversal with an explicit work stack"
 msgstr "明示的な作業スタックによる走査"
 
-#: manual/design/substitution.md:339
+#: manual/design/substitution.md:338
 msgid "**Problem.** The definition of $t\\sigma$ is a structural recursion, and run as host recursion it overflows the js, wasm and wasm-gc stacks on terms nested a few thousand levels deep."
 msgstr "**問題。** $t\\sigma$ の定義は構造再帰であり、ホストの再帰として実行すると、数千段入れ子になった項で js、wasm、wasm-gc のスタックがあふれる。"
 
-#: manual/design/substitution.md:343
-msgid "**Choice.** `Substitution::apply` and `GenericSubstitution::apply_once` are one private loop, `substitute`, over the view of the generic substitution above. It is an instance of the rebuild scheme of the [syntax design](syntax.md) with the context $c = \\sigma$ and"
-msgstr "**選択。** `Substitution::apply` と `GenericSubstitution::apply_once` は、上のジェネリックな代入のビューに対する 1 つの非公開ループ `substitute` である。これは [syntax の設計](syntax.md)の再構築方式の具体例で、文脈は $c = \\sigma$、"
+#: manual/design/substitution.md:342
+msgid "**Choice.** `Substitution::apply` and `GenericSubstitution::apply_once` are one private loop, `Scope::apply`, over the view of the generic substitution above. It is an instance of the rebuild scheme of the [syntax design](syntax.md) with the context $c = \\sigma$ and"
+msgstr "**選択。** `Substitution::apply` と `GenericSubstitution::apply_once` は、上のジェネリックな代入のビューに対する 1 つの非公開ループ `Scope::apply` である。これは [syntax の設計](syntax.md)の再構築方式の具体例で、文脈は $c = \\sigma$、"
 
-#: manual/design/substitution.md:356
-msgid "with $\\sigma' = \\sigma \\setminus x$ and $x'$ as in the definition. By the rebuild lemma the loop computes exactly $t\\sigma$, the same term and the same fresh names as the recursion, using a constant amount of host stack; the analyses it calls ($\\mathrm{FV}$, $\\mathrm{names}$ and the checked bound renaming) are stack-safe as well. On `Term[T]`, `Value` and the variables outside the domain are returned as they are instead of being rebuilt, which gives an equal term."
-msgstr "ここで $\\sigma' = \\sigma \\setminus x$ であり、$x'$ は定義のとおりである。再構築補題により、このループは一定量のホストスタックだけを使って、再帰とまったく同じ項、同じ新しい名前をもつ $t\\sigma$ を計算する。呼び出す解析（$\\mathrm{FV}$、$\\mathrm{names}$、検査付きの束縛名替え）もスタック安全である。`Term[T]` では、`Value` と定義域の外の変数は再構築されずそのまま返され、等しい項が得られる。"
+#: manual/design/substitution.md:355
+msgid "with $\\sigma' = \\sigma \\setminus x$ and $x'$ as in the definition. The loop carries the bound renamings in scope and applies them to original variable occurrences as it rebuilds the term. Each binder hides any outer renaming of its own name. Leaving it restores that renaming and any hidden substitution entry. Fresh names avoid the active domain. Returning inserted replacements directly keeps them outside pending renamings. The work stacks keep the host stack depth constant."
+msgstr "ここで $\\sigma' = \\sigma \\setminus x$ で、$x'$ は定義の通りである。ループはスコープ内の束縛名の変更を保持し、項を再構築するときに元の変数の出現に適用する。各束縛子は同じ名前に対する外側の名前変更を隠す。束縛子を出ると、その変更と隠していた代入項目を復元する。新しい名前は現在有効な定義域を避ける。挿入する置換項を直接返すことで、保留中の名前変更の対象から外す。作業スタックによりホストの呼び出しスタックの深さは一定に保たれる。"
 
-#: manual/design/substitution.md:364
+#: manual/design/substitution.md:363
 msgid "**The capture test.** The condition $x \\in R_{\\sigma'}(\\mathrm{FV}(t))$ is decided in a cheaper order. Unfolding $R$,"
 msgstr "**捕獲判定。** 条件 $x \\in R_{\\sigma'}(\\mathrm{FV}(t))$ は、より安い順序で判定される。$R$ を展開すると、"
 
-#: manual/design/substitution.md:374
-msgid "where $C = \\{z \\in \\operatorname{dom}\\sigma' \\mid x \\in \\mathrm{FV}(\\sigma'(z))\\}$ is the set of *candidates*. The sets $\\mathrm{FV}(\\sigma(z))$ are computed once per call, and since $\\sigma' \\subseteq \\sigma$ as a set of entries they serve every binder. If $C = \\varnothing$ the condition is false without looking at $t$; otherwise $\\mathrm{FV}(t)$ is computed once. The boolean is the same, so the result is too, but a chain of $n$ binders none of which can capture now costs $O(n)$ instead of $O(n^2)$."
-msgstr "ここで $C = \\{z \\in \\operatorname{dom}\\sigma' \\mid x \\in \\mathrm{FV}(\\sigma'(z))\\}$ は*候補*の集合である。集合 $\\mathrm{FV}(\\sigma(z))$ は呼び出しごとに一度だけ計算され、$\\sigma' \\subseteq \\sigma$（エントリの集合として）なので、すべての束縛子で使える。$C = \\varnothing$ なら、$t$ を見ずに条件は偽である。そうでなければ $\\mathrm{FV}(t)$ を一度だけ計算する。真偽値は同じなので結果も同じだが、捕獲が起こりえない $n$ 個の束縛子の連鎖のコストは、$O(n^2)$ ではなく $O(n)$ になる。"
+#: manual/design/substitution.md:373
+msgid "where $C = \\{z \\in \\operatorname{dom}\\sigma' \\mid x \\in \\mathrm{FV}(\\sigma'(z))\\}$ is the set of *candidates*. For multiple entries a reverse index maps each free replacement name to its sources. Only active sources count. Outer renamings leave membership of active sources in the free set unchanged because their old names are shadowed and their new names are fresh for the domain."
+msgstr "ここで $C = \\{z \\in \\operatorname{dom}\\sigma' \\mid x \\in \\mathrm{FV}(\\sigma'(z))\\}$ は*候補*の集合である。項目が複数ある場合は逆引き索引で置換項の各自由名を対応する置換元に写す。現在有効な置換元だけを数える。外側の名前変更では元の名前が隠され、新しい名前は定義域に含まれないので、有効な置換元が自由名の集合に属するかどうかは変わらない。"
 
-#: manual/design/substitution.md:382
-msgid "The tests in `src/substitution/stack_safety_test.mbt` run substitution, freshening at the outermost binder, deep replacements, composition and the generic substitution on terms nested 100 000 levels deep, on every backend."
-msgstr "`src/substitution/stack_safety_test.mbt` のテストは、すべてのバックエンドで、100 000 段入れ子になった項に対して、代入、最外の束縛子での新しい名前付け、深い置き換え項、合成、ジェネリックな代入を実行する。"
+#: manual/design/substitution.md:380
+msgid "The analysis records free names and binder names separately for each nested body. Visiting siblings right to left and saving each summary on exit produces a stack in the order needed by the main traversal. To choose a fresh name, apply the outer renamings to the free names, then include all binder names and the active substitution's support. This recovers exactly the set used after an explicit alpha-renaming, even when a name occurs both free and as a nested binder."
+msgstr "解析は入れ子になった本体ごとに自由名と束縛子の名前を別々に記録する。兄弟ノードを右から左へ訪れ、各ノードを出るときに要約を保存すると、主走査が必要とする順のスタックが得られる。新しい名前を選ぶには、まず自由名に外側の名前変更を適用し、次にすべての束縛子の名前と有効な代入の台を加える。ある名前が自由に現れると同時に入れ子の束縛子にも使われる場合でも、明示的な α 変換後に使う集合を正確に復元できる。"
 
 #: manual/design/substitution.md:388
+msgid "`src/substitution/stack_safety_test.mbt` covers 100,000 nested levels, including a chain in which every binder must be renamed."
+msgstr "`src/substitution/stack_safety_test.mbt` は、すべての束縛子で名前変更が必要な列を含め、100,000 段の入れ子を検査する。"
+
+#: manual/design/substitution.md:393
 msgid "**The Barendregt variable convention.** Assuming that bound names are distinct from all free names would remove the renaming case, but terms come from users and from other algorithms, and the convention is not preserved by reduction. The library renames explicitly instead."
 msgstr "**Barendregt の変数規約。** 束縛名がすべての自由名と異なると仮定すれば名前替えの場合をなくせるが、項は利用者や他のアルゴリズムから来るものであり、この規約は簡約で保存されない。そのためライブラリは明示的に名前替えを行う。"
 
-#: manual/design/substitution.md:392
+#: manual/design/substitution.md:397
 msgid "**Substitution on De Bruijn terms only.** Index-based substitution needs no renaming and is provided by [debruijn](debruijn.md), but the shared interface for downstream ASTs is named, so named substitution must be correct on its own."
 msgstr "**De Bruijn 項のみでの代入。** インデックスによる代入は名前替えを必要とせず [debruijn](debruijn.md) で提供されているが、下流の AST 向けの共有インターフェースは名前付きなので、名前付き代入はそれ自体で正しくなければならない。"
 
-#: manual/design/substitution.md:396
+#: manual/design/substitution.md:401
 msgid "**Iterated substitution.** Repeating until no domain variable occurs can diverge ($x \\mapsto f(x)$) and has no composition law. Callers that want a fixed point iterate explicitly."
 msgstr "**反復代入。** 定義域の変数が現れなくなるまで繰り返すと発散しうるし（$x \\mapsto f(x)$）、合成の法則もない。不動点を必要とする呼び出し側は明示的に反復する。"
 
-#: manual/design/substitution.md:402
+#: manual/design/substitution.md:407
 msgid "No unification, matching or occurs check: substitutions are given, not solved for."
 msgstr "単一化、マッチング、出現検査（occurs check）はない。代入は与えられるものであり、解かれるものではない。"
 
-#: manual/design/substitution.md:404
+#: manual/design/substitution.md:409
 msgid "`GenericSubstitution` has no `then` or `restrict`; compose generic substitutions by applying them in turn."
 msgstr "`GenericSubstitution` には `then` も `restrict` もない。ジェネリックな代入は順に適用することで合成する。"
 
-#: manual/design/substitution.md:406
+#: manual/design/substitution.md:411
 msgid "Results are equal to the textbook definition only up to $=_\\alpha$; use `@syntax.alpha_equal` to compare them."
 msgstr "結果が教科書の定義と等しいのは $=_\\alpha$ を除いてのみである。比較には `@syntax.alpha_equal` を使う。"
 
-#: manual/design/substitution.md:408
-msgid "Stack safety is in the nesting depth, not in the cost: a chain of $n$ binders every one of which is renamed still costs $O(n^2)$, because each renaming traverses the body below it."
-msgstr "スタック安全性が保証するのは入れ子の深さに対してであり、コストではない：$n$ 個の束縛子の連鎖でそのすべてが名前替えされる場合、各名前替えがその下の本体を走査するので、コストは依然 $O(n^2)$ である。"
+#: manual/design/substitution.md:413
+msgid "Repeated captures share body analyses. Large sets of candidate sources, active renamings or occupied suffixes can still make substitution superlinear."
+msgstr "捕獲が繰り返される場合は本体の解析結果を共有する。置換元の候補、有効な名前変更、使用済みの接尾辞が多いと、代入には依然として線形を超える時間がかかる場合がある。"
 
-#: manual/design/substitution.md:411
+#: manual/design/substitution.md:416
 msgid "Values are never entered, so a `Value` payload that contains variables is not substituted into."
 msgstr "値の内部には決して入らないので、変数を含む `Value` ペイロードに対して代入は行われない。"
 
@@ -3883,12 +3884,12 @@ msgid "The unary hypothesis is needed for eta only. On the curried reading, `Bin
 msgstr "単項という仮定が必要なのは η についてだけである。カリー化された読み方では `Bind(x, Apply(f, [a, Variable(x)]))` は η 簡約基 $\\lambda x.\\,(f\\,a)\\,x$ だが、`eta_rule` はこれを認識しない（上の「η は単項適用のみ」を参照）。したがってより長いスパインをもつ項では (2) が成り立たず、一致は主張しない。"
 
 #: manual/design/utlc/lambda.md:239
-#, fuzzy
-#| msgid "`beta_rule(t) = Some(u)` implies $t \\to_\\beta u$ at the root; `eta_rule` likewise for $\\eta$, with the side condition checked by `@syntax.free_variables`."
 msgid ""
 "`beta_rule(t) = Some(u)` implies $t \\to_\\beta u$ at the root; `eta_rule` likewise for $\\eta$, with the side condition $x \\n"
 "otin \\mathrm{FV}(f)$ decided by a search for a free occurrence (above)."
-msgstr "`beta_rule(t) = Some(u)` は根において $t \\to_\\beta u$ であることを含意する。`eta_rule` も $\\eta$ について同様であり、付帯条件は `@syntax.free_variables` によって検査される。"
+msgstr ""
+"`beta_rule(t) = Some(u)` ならば根で $t \\to_\\beta u$ が成り立つ。`eta_rule` も $\\eta$ について同様であり、付帯条件 $x \\n"
+"otin \\mathrm{FV}(f)$ は前述した自由な出現の探索によって判定する。"
 
 #: manual/design/utlc/lambda.md:242
 msgid "`normalize` returns `NormalForm(u, n)` only for $u$ with no (unary) $\\beta$ or $\\eta$ redex anywhere ([rewrite](../rewrite.md) normal-form lemma)."
@@ -4207,8 +4208,8 @@ msgid "type_theory"
 msgstr "type_theory"
 
 #: manual/index.md:3
-msgid "This manual documents version `0.2.0` of `Luna-Flow/type_theory` on MoonBit 0.10."
-msgstr "このマニュアルは MoonBit 0.10 上の `Luna-Flow/type_theory` のバージョン `0.2.0` を説明する。"
+msgid "This manual covers `Luna-Flow/type_theory` version `0.4.2`."
+msgstr "このマニュアルは `Luna-Flow/type_theory` のバージョン `0.4.2` を対象とする。"
 
 #: manual/index.md:5
 msgid "Overview"
@@ -4235,262 +4236,266 @@ msgid "Then import the packages you need in your `moon.pkg`, for example:"
 msgstr "次に、必要なパッケージを `moon.pkg` でインポートする。例："
 
 #: manual/index.md:46
-msgid "The code needs the MoonBit toolchain 0.10.20 or later (`moonc` ≥ 0.10.20) and builds on all targets (`wasm-gc`, `wasm`, `js`, `native`). The library has no Luna Flow dependencies; `moonbitlang/quickcheck` is used by its tests only."
-msgstr "コードには MoonBit ツールチェーン 0.10.20 以降（`moonc` ≥ 0.10.20）が必要であり、すべてのターゲット（`wasm-gc`、`wasm`、`js`、`native`）でビルドできる。このライブラリは Luna Flow の他のパッケージに依存しない。`moonbitlang/quickcheck` はテストでのみ使われる。"
+msgid "Use the current MoonBit toolchain. This release was tested with `moon 0.1.20261218` and `moonc v1.0.0-rc3` on `wasm-gc`, `wasm`, `js` and `native`. The library has no external module dependencies. The tests and benchmarks use `moonbitlang/core/quickcheck` and `moonbitlang/core/bench` from the toolchain."
+msgstr "現行の MoonBit ツールチェーンを使う。このバージョンは `moon 0.1.20261218` と `moonc v1.0.0-rc3` を用いて `wasm-gc`、`wasm`、`js`、`native` でテスト済みである。ライブラリは外部モジュールに依存しない。テストとベンチマークはツールチェーンに同梱の `moonbitlang/core/quickcheck` と `moonbitlang/core/bench` を使う。"
 
-#: manual/index.md:50
+#: manual/index.md:52
 msgid "Pages"
 msgstr "ページ"
 
-#: manual/index.md:52
+#: manual/index.md:54
 msgid "Every package has an API reference (what you can call), a tutorial (how to use it) and a design note (the mathematics and the decisions behind it). The `pkg.generated.mbti` file of each package is the authoritative list of its public names."
 msgstr "各パッケージには API リファレンス（何を呼び出せるか）、チュートリアル（どう使うか）、設計ノート（その背後にある数学と判断）がある。各パッケージの `pkg.generated.mbti` ファイルが公開名の正式な一覧である。"
 
-#: manual/index.md:57
+#: manual/index.md:59
 msgid "Part"
 msgstr "部分"
 
-#: manual/index.md:57
+#: manual/index.md:59
 msgid "Tutorial"
 msgstr "チュートリアル"
 
-#: manual/index.md:57
+#: manual/index.md:59
 msgid "API"
 msgstr "API"
 
-#: manual/index.md:57
+#: manual/index.md:59
 msgid "Design"
 msgstr "設計"
 
-#: manual/index.md:59
+#: manual/index.md:61
 msgid "`core`: names, fresh names, contexts, telescopes, renamings"
 msgstr "`core`：名前、新しい名前、文脈、テレスコープ、リネーミング"
 
-#: manual/index.md:59
+#: manual/index.md:61
 msgid "[tutorial](tutorial/core.md)"
 msgstr "[チュートリアル](tutorial/core.md)"
 
-#: manual/index.md:59
+#: manual/index.md:61
 msgid "[API](api/core.md)"
 msgstr "[API](api/core.md)"
 
-#: manual/index.md:59
+#: manual/index.md:61
 msgid "[design](design/core.md)"
 msgstr "[設計](design/core.md)"
 
-#: manual/index.md:60
+#: manual/index.md:62
 msgid "`syntax`: `Term[T]`, free variables, alpha-equivalence, `BindingSyntax`"
 msgstr "`syntax`：`Term[T]`、自由変数、α同値、`BindingSyntax`"
 
-#: manual/index.md:60
+#: manual/index.md:62
 msgid "[tutorial](tutorial/syntax.md)"
 msgstr "[チュートリアル](tutorial/syntax.md)"
 
-#: manual/index.md:60
+#: manual/index.md:62
 msgid "[API](api/syntax.md)"
 msgstr "[API](api/syntax.md)"
 
-#: manual/index.md:60
+#: manual/index.md:62
 msgid "[design](design/syntax.md)"
 msgstr "[設計](design/syntax.md)"
 
-#: manual/index.md:61
+#: manual/index.md:63
 msgid "`substitution`: simultaneous capture-avoiding substitution"
 msgstr "`substitution`：同時の捕獲回避代入"
 
-#: manual/index.md:61
+#: manual/index.md:63
 msgid "[tutorial](tutorial/substitution.md)"
 msgstr "[チュートリアル](tutorial/substitution.md)"
 
-#: manual/index.md:61
+#: manual/index.md:63
 msgid "[API](api/substitution.md)"
 msgstr "[API](api/substitution.md)"
 
-#: manual/index.md:61
+#: manual/index.md:63
 msgid "[design](design/substitution.md)"
 msgstr "[設計](design/substitution.md)"
 
-#: manual/index.md:62
+#: manual/index.md:64
 msgid "`rewrite`: single steps with rule names and paths, normalization, traces"
 msgstr "`rewrite`：規則名とパス付きの単一ステップ、正規化、トレース"
 
-#: manual/index.md:62
+#: manual/index.md:64
 msgid "[tutorial](tutorial/rewrite.md)"
 msgstr "[チュートリアル](tutorial/rewrite.md)"
 
-#: manual/index.md:62
+#: manual/index.md:64
 msgid "[API](api/rewrite.md)"
 msgstr "[API](api/rewrite.md)"
 
-#: manual/index.md:62
+#: manual/index.md:64
 msgid "[design](design/rewrite.md)"
 msgstr "[設計](design/rewrite.md)"
 
-#: manual/index.md:63
+#: manual/index.md:65
 msgid "`eval`: normal order, applicative order, weak head"
 msgstr "`eval`：正規順序、適用順序、弱頭部"
 
-#: manual/index.md:63
+#: manual/index.md:65
 msgid "[tutorial](tutorial/eval.md)"
 msgstr "[チュートリアル](tutorial/eval.md)"
 
-#: manual/index.md:63
+#: manual/index.md:65
 msgid "[API](api/eval.md)"
 msgstr "[API](api/eval.md)"
 
-#: manual/index.md:63
+#: manual/index.md:65
 msgid "[design](design/eval.md)"
 msgstr "[設計](design/eval.md)"
 
-#: manual/index.md:64
+#: manual/index.md:66
 msgid "`debruijn`: nameless terms, conversion, scope, shifting, beta"
 msgstr "`debruijn`：名前なしの項、変換、スコープ、シフト、β"
 
-#: manual/index.md:64
+#: manual/index.md:66
 msgid "[tutorial](tutorial/debruijn.md)"
 msgstr "[チュートリアル](tutorial/debruijn.md)"
 
-#: manual/index.md:64
+#: manual/index.md:66
 msgid "[API](api/debruijn.md)"
 msgstr "[API](api/debruijn.md)"
 
-#: manual/index.md:64
+#: manual/index.md:66
 msgid "[design](design/debruijn.md)"
 msgstr "[設計](design/debruijn.md)"
 
-#: manual/index.md:65
+#: manual/index.md:67
 msgid "`utlc/lambda`: untyped lambda calculus, beta and eta"
 msgstr "`utlc/lambda`：型なしλ計算、β と η"
 
-#: manual/index.md:65
+#: manual/index.md:67
 msgid "[tutorial](tutorial/utlc/lambda.md)"
 msgstr "[チュートリアル](tutorial/utlc/lambda.md)"
 
-#: manual/index.md:65
+#: manual/index.md:67
 msgid "[API](api/utlc/lambda.md)"
 msgstr "[API](api/utlc/lambda.md)"
 
-#: manual/index.md:65
+#: manual/index.md:67
 msgid "[design](design/utlc/lambda.md)"
 msgstr "[設計](design/utlc/lambda.md)"
 
-#: manual/index.md:66
+#: manual/index.md:68
 msgid "`utlc/nbe`: fuel-bounded untyped normalization by evaluation"
 msgstr "`utlc/nbe`：燃料で制限された型なしの評価による正規化"
 
-#: manual/index.md:66
+#: manual/index.md:68
 msgid "[tutorial](tutorial/utlc/nbe.md)"
 msgstr "[チュートリアル](tutorial/utlc/nbe.md)"
 
-#: manual/index.md:66
+#: manual/index.md:68
 msgid "[API](api/utlc/nbe.md)"
 msgstr "[API](api/utlc/nbe.md)"
 
-#: manual/index.md:66
+#: manual/index.md:68
 msgid "[design](design/utlc/nbe.md)"
 msgstr "[設計](design/utlc/nbe.md)"
 
-#: manual/index.md:67
+#: manual/index.md:69
 msgid "`stlc`: bidirectional type checking, eta-long typed NbE"
 msgstr "`stlc`：双方向型検査、η 長形式の型付き NbE"
 
-#: manual/index.md:67
+#: manual/index.md:69
 msgid "[tutorial](tutorial/stlc.md)"
 msgstr "[チュートリアル](tutorial/stlc.md)"
 
-#: manual/index.md:67
+#: manual/index.md:69
 msgid "[API](api/stlc.md)"
 msgstr "[API](api/stlc.md)"
 
-#: manual/index.md:67
+#: manual/index.md:69
 msgid "[design](design/stlc.md)"
 msgstr "[設計](design/stlc.md)"
 
-#: manual/index.md:68
+#: manual/index.md:70
 msgid "`adapter`: contract tests for downstream `BindingSyntax` ASTs"
 msgstr "`adapter`：下流の `BindingSyntax` AST のための契約テスト"
 
-#: manual/index.md:68
+#: manual/index.md:70
 msgid "[tutorial](tutorial/adapter.md)"
 msgstr "[チュートリアル](tutorial/adapter.md)"
 
-#: manual/index.md:68
+#: manual/index.md:70
 msgid "[API](api/adapter.md)"
 msgstr "[API](api/adapter.md)"
 
-#: manual/index.md:68
+#: manual/index.md:70
 msgid "[design](design/adapter.md)"
 msgstr "[設計](design/adapter.md)"
 
-#: manual/index.md:69
+#: manual/index.md:71
 msgid "Guide: how the layers fit together"
 msgstr "ガイド：層の組み合わさり方"
 
-#: manual/index.md:69
+#: manual/index.md:71
 msgid "[Semantic architecture](semantics.md)"
 msgstr "[意味論のアーキテクチャ](semantics.md)"
 
-#: manual/index.md:71
+#: manual/index.md:73
 msgid "Exported items"
 msgstr "公開項目"
 
-#: manual/index.md:73
+#: manual/index.md:75
 msgid "Names, terms and substitution"
 msgstr "名前、項、代入"
 
-#: manual/index.md:78
+#: manual/index.md:80
 msgid "`syntax`, for downstream ASTs: `BindingView`, `BindingSyntax`, `generic_free_variables`, `generic_all_names`, `generic_alpha_rename_bound`"
 msgstr "`syntax`、下流の AST 向け：`BindingView`、`BindingSyntax`、`generic_free_variables`、`generic_all_names`、`generic_alpha_rename_bound`"
 
-#: manual/index.md:82
+#: manual/index.md:84
 msgid "Rewriting and strategies"
 msgstr "書き換えと戦略"
 
-#: manual/index.md:87
+#: manual/index.md:89
 msgid "`rewrite`, for downstream ASTs: `GenericStepResult`, `GenericNormalizationResult`, `generic_top_down_once`, `generic_normalize`"
 msgstr "`rewrite`、下流の AST 向け：`GenericStepResult`、`GenericNormalizationResult`、`generic_top_down_once`、`generic_normalize`"
 
-#: manual/index.md:91
+#: manual/index.md:93
 msgid "Lambda calculi"
 msgstr "λ計算"
 
 #: manual/index.md:105
-msgid "`Context::extend`, `Telescope::extend` (`core`) and `Signature::extend`, `TypeContext::extend` (`stlc`): use `extend_with`. `extend` is a reserved word since MoonBit 0.10; the old names remain as deprecated aliases."
-msgstr "`Context::extend`、`Telescope::extend`（`core`）と `Signature::extend`、`TypeContext::extend`（`stlc`）：`extend_with` を使うこと。`extend` は MoonBit 0.10 から予約語であり、古い名前は非推奨の別名として残っている。"
+msgid "Migrating from versions before 0.4.0"
+msgstr "0.4.0 より前のバージョンからの移行"
 
-#: manual/index.md:109
+#: manual/index.md:107
+msgid "Use `extend_with` on `Context`, `Telescope`, `Signature` and `TypeContext`. Version 0.4.0 removed the deprecated `extend` aliases."
+msgstr "`Context`、`Telescope`、`Signature`、`TypeContext` では `extend_with` を使う。バージョン 0.4.0 で非推奨だった `extend` の別名が削除された。"
+
+#: manual/index.md:110
 msgid "Where to read next"
 msgstr "次に読むもの"
 
-#: manual/index.md:111
+#: manual/index.md:112
 msgid "New to the library: start with the [syntax tutorial](tutorial/syntax.md), then [substitution](tutorial/substitution.md) and [rewrite](tutorial/rewrite.md). These three are enough to manipulate terms with binders safely. For the lambda calculi, continue with [utlc/lambda](tutorial/utlc/lambda.md), [eval](tutorial/eval.md), [debruijn](tutorial/debruijn.md), [utlc/nbe](tutorial/utlc/nbe.md) and [stlc](tutorial/stlc.md) in that order."
 msgstr "ライブラリを初めて使う場合：[syntax チュートリアル](tutorial/syntax.md)から始め、次に [substitution](tutorial/substitution.md) と [rewrite](tutorial/rewrite.md) に進む。この 3 つで束縛子を含む項を安全に操作するには十分である。λ計算については、[utlc/lambda](tutorial/utlc/lambda.md)、[eval](tutorial/eval.md)、[debruijn](tutorial/debruijn.md)、[utlc/nbe](tutorial/utlc/nbe.md)、[stlc](tutorial/stlc.md) の順に進む。"
 
-#: manual/index.md:118
+#: manual/index.md:119
 msgid "Using it in a library: read the [adapter tutorial](tutorial/adapter.md), which implements `BindingSyntax` for a small expression language and uses generic substitution and rewriting on it. Keep the API pages at hand, and the [adapter design](design/adapter.md) for the laws your implementation must satisfy."
 msgstr "ライブラリの中で使う場合：[adapter チュートリアル](tutorial/adapter.md)を読む。そこでは小さな式言語に対して `BindingSyntax` を実装し、その上で汎用代入と書き換えを用いる。API ページを手元に置き、実装が満たすべき法則については [adapter の設計](design/adapter.md)を参照する。"
 
-#: manual/index.md:123
+#: manual/index.md:124
 msgid "Contributing: read the design pages; they define every operation mathematically, derive its laws, and state what each package deliberately does not do. The [correctness checklist](../../CORRECTNESS_CHECKLIST.md) records the audited invariants and known issues; changes to substitution, alpha-equivalence, shifting, beta instantiation, quote or fuel accounting must update it."
 msgstr "貢献する場合：設計ページを読むこと。各操作を数学的に定義し、その法則を導出し、各パッケージが意図的に行わないことを明記している。[正しさのチェックリスト](../../CORRECTNESS_CHECKLIST.md)は監査済みの不変条件と既知の問題を記録しており、代入、α同値、シフト、β のインスタンス化、quote、燃料の計上に対する変更ではこれを更新しなければならない。"
 
-#: manual/index.md:130
+#: manual/index.md:131
 msgid "Validation"
 msgstr "検証"
 
-#: manual/index.md:132
+#: manual/index.md:133
 msgid "Recommended release checks, from the repository root:"
 msgstr "リポジトリのルートから実行する、リリース前の推奨検査："
 
-#: manual/index.md:140
+#: manual/index.md:143
 msgid "`./run_test.sh` runs `moon test` on `wasm-gc`, `js`, `native` and `wasm`."
 msgstr "`./run_test.sh` は `wasm-gc`、`js`、`native`、`wasm` で `moon test` を実行する。"
 
-#: manual/index.md:142
+#: manual/index.md:145
 msgid "Used by"
 msgstr "利用先"
 
-#: manual/index.md:144
+#: manual/index.md:147
 msgid "Downstream Luna Flow repositories such as [luna-poly](https://lunaflow.cn/en/luna-poly/) and [floating](https://lunaflow.cn/en/floating/) build on these packages; their own manuals describe how."
 msgstr "[luna-poly](https://lunaflow.cn/en/luna-poly/) や [floating](https://lunaflow.cn/en/floating/) などの下流の Luna Flow リポジトリはこれらのパッケージの上に構築されている。その方法はそれぞれのマニュアルで説明されている。"
 
@@ -4826,7 +4831,7 @@ msgstr "AST が独自の変数型を持つ場合は、`project` でそれを `@c
 #: manual/tutorial/debruijn.md:175
 #: manual/tutorial/eval.md:217
 #: manual/tutorial/rewrite.md:212
-#: manual/tutorial/stlc.md:262
+#: manual/tutorial/stlc.md:266
 #: manual/tutorial/substitution.md:198
 #: manual/tutorial/syntax.md:197
 #: manual/tutorial/utlc/lambda.md:179
@@ -4855,8 +4860,8 @@ msgstr "**繰り返しの代入を期待する。** `apply_once` は一度だけ
 #: manual/tutorial/debruijn.md:189
 #: manual/tutorial/eval.md:229
 #: manual/tutorial/rewrite.md:225
-#: manual/tutorial/stlc.md:274
-#: manual/tutorial/substitution.md:209
+#: manual/tutorial/stlc.md:278
+#: manual/tutorial/substitution.md:211
 #: manual/tutorial/syntax.md:214
 #: manual/tutorial/utlc/lambda.md:191
 #: manual/tutorial/utlc/nbe.md:198
@@ -4996,8 +5001,8 @@ msgid "**Mutating a context.** There is nothing to mutate: `extend_with` returns
 msgstr "**文脈を書き換える。** 書き換えるものは何もない。`extend_with` は新しい値を返す。よくある間違いは結果を使い忘れることである。"
 
 #: manual/tutorial/core.md:183
-msgid "**Old method names.** `Context::extend`, `Telescope::extend` and the `extend` forms in `stlc` are deprecated aliases; use `extend_with`."
-msgstr "**古いメソッド名。** `Context::extend`、`Telescope::extend`、および `stlc` の `extend` 形式は非推奨の別名である。`extend_with` を使うこと。"
+msgid "**Old method names.** Version 0.4.0 removed the `extend` aliases in `core` and `stlc`. Use `extend_with`."
+msgstr "**古いメソッド名。** バージョン 0.4.0 で `core` と `stlc` の `extend` の別名が削除された。`extend_with` を使う。"
 
 #: manual/tutorial/core.md:185
 msgid "**Long contexts.** Every `extend_with` copies the array. Building a context of $n$ names one by one costs $O(n^2)$; use `Context::from_array` when you have all names at once."
@@ -5129,8 +5134,8 @@ msgid "**Counting indices from the outside.** `Bound(0)` is the *innermost* bind
 msgstr "**インデックスを外側から数える。** `Bound(0)` は*最も内側*の束縛子である。$\\lambda x.\\,\\lambda y.\\,x$ は `Bind(Bind(Bound(1)))` であり、`Bound(0)` ではない。"
 
 #: manual/tutorial/debruijn.md:180
-msgid "**Reducing unvalidated terms.** `reduce_once` and `substitute_bound` do not detect unbound indices. Call `validate` first on input you did not build with `from_named`."
-msgstr "**検証していない項を簡約する。** `reduce_once` と `substitute_bound` は束縛されていないインデックスを検出しない。`from_named` で構築したのではない入力には、まず `validate` を呼ぶこと。"
+msgid "**Scope checks.** `reduce_once` and `normalize` validate their input. `instantiate` and `substitute_bound` accept open terms, so use `validate` when you need a closed result."
+msgstr "**スコープの検査。** `reduce_once` と `normalize` は入力を検証する。`instantiate` と `substitute_bound` は開いた項も受け付けるため、閉じた結果が必要な場合は `validate` を使う。"
 
 #: manual/tutorial/debruijn.md:183
 msgid "**Expecting binder names to survive.** `to_named(from_named(t))` is alpha-equivalent to `t`, but binder names are regenerated."
@@ -5529,38 +5534,42 @@ msgid "For a full trace, check the term and call `@eval.trace` with `@lambda.bet
 msgstr "完全なトレースが欲しい場合は、項を検査してから自分で `@lambda.beta_eta_rule` を使って `@eval.trace` を呼び出す。"
 
 #: manual/tutorial/stlc.md:254
+msgid "If you need an eta-long form, call `normalize_eta_long` directly. It checks the term while recording the instructions for evaluation. A separate call to `check` would repeat that typing work."
+msgstr "eta 長形が必要な場合は `normalize_eta_long` を直接呼ぶ。項を検査しながら評価のための指示を記録する。別途 `check` を呼ぶと型付けの処理が重複する。"
+
+#: manual/tutorial/stlc.md:258
 msgid "Use the substrate on typed terms"
 msgstr "型付きの項で基盤を使う"
 
-#: manual/tutorial/stlc.md:256
+#: manual/tutorial/stlc.md:260
 msgid "Because `@stlc.Term` is `@syntax.Term[@stlc.Atom]`, substitution, free variables and rewriting work unchanged. Substituting a well-typed term of the right type for a variable preserves typing (the substitution lemma of typed calculi), so you can instantiate a typed template with `@substitution.Substitution` and re-check it."
 msgstr "`@stlc.Term` は `@syntax.Term[@stlc.Atom]` なので、代入、自由変数、書き換えはそのまま動作する。変数を正しい型の型の付く項で代入しても型付けは保たれる（型付き計算の代入補題）ので、`@substitution.Substitution` で型付きテンプレートを具体化し、再検査できる。"
 
-#: manual/tutorial/stlc.md:264
+#: manual/tutorial/stlc.md:268
 msgid "**Inferring a lambda.** `infer` on a lambda fails with `CannotInferLambda`. Use `check` with the expected type."
 msgstr "**ラムダの推論。** ラムダに対する `infer` は `CannotInferLambda` で失敗する。期待される型とともに `check` を使うこと。"
 
-#: manual/tutorial/stlc.md:266
+#: manual/tutorial/stlc.md:270
 msgid "**Unit eta.** A neutral term of type `Unit`, such as a variable `u : Unit`, is not replaced by `()`. `f u` and `f ()` have different normal forms."
 msgstr "**Unit の eta。** `Unit` 型の中立項（たとえば変数 `u : Unit`）は `()` に置き換えられない。`f u` と `f ()` の正規形は異なる。"
 
-#: manual/tutorial/stlc.md:268
+#: manual/tutorial/stlc.md:272
 msgid "**Empty applications.** `Apply(f, [])` is rejected with `EmptyApplication`, also inside a spine such as `Apply(Apply(f, []), [a])`. Build applications with at least one argument."
 msgstr "**空の適用。** `Apply(f, [])` は、`Apply(Apply(f, []), [a])` のようにスパインの内部にある場合も含めて `EmptyApplication` で拒否される。適用は少なくとも 1 つの引数で構築すること。"
 
-#: manual/tutorial/stlc.md:271
+#: manual/tutorial/stlc.md:275
 msgid "**Comparing normal forms with `==`.** Generated binders are `x`, `x_1`, …; compare with `@syntax.alpha_equal`."
 msgstr "**`==` による正規形の比較。** 生成される束縛子は `x`、`x_1`、… である。`@syntax.alpha_equal` で比較すること。"
 
-#: manual/tutorial/stlc.md:276
+#: manual/tutorial/stlc.md:280
 msgid "[stlc API](../api/stlc.md) for all types, errors and functions."
 msgstr "[stlc API](../api/stlc.md)：すべての型、エラー、関数。"
 
-#: manual/tutorial/stlc.md:277
+#: manual/tutorial/stlc.md:281
 msgid "[stlc design](../design/stlc.md) for the typing rules, the eta-long normal forms and the correctness argument of typed NbE."
 msgstr "[stlc の設計](../design/stlc.md)：型付け規則、η 長形式の正規形、型付き NbE の正しさの論証。"
 
-#: manual/tutorial/stlc.md:279
+#: manual/tutorial/stlc.md:283
 msgid "[utlc/nbe tutorial](utlc/nbe.md) for the untyped, fuel-bounded counterpart."
 msgstr "[utlc/nbe チュートリアル](utlc/nbe.md)：型なしで燃料に制限された対応物。"
 
@@ -5672,15 +5681,19 @@ msgstr "**`==` による比較。** 結果にはリネームされた束縛子�
 msgid "**Variables inside values.** `Value` payloads are not substituted into."
 msgstr "**値の内部の変数。** `Value` のペイロードの中には代入されない。"
 
-#: manual/tutorial/substitution.md:211
+#: manual/tutorial/substitution.md:208
+msgid "**Shared results.** Several occurrences of a variable can share one replacement. Build a new application to change its arguments."
+msgstr "**結果の共有。** 同じ変数の複数の出現が一つの置換項を共有できる。引数を変更するときは新しい適用を構築する。"
+
+#: manual/tutorial/substitution.md:213
 msgid "[substitution API](../api/substitution.md) for every function."
 msgstr "[substitution API](../api/substitution.md)：すべての関数。"
 
-#: manual/tutorial/substitution.md:212
+#: manual/tutorial/substitution.md:214
 msgid "[substitution design](../design/substitution.md) for the definition and the composition and substitution lemmas."
 msgstr "[substitution の設計](../design/substitution.md)：定義、合成の補題、代入の補題。"
 
-#: manual/tutorial/substitution.md:214
+#: manual/tutorial/substitution.md:216
 msgid "[rewrite tutorial](rewrite.md) to apply rules, built from substitution, anywhere in a term."
 msgstr "[rewrite チュートリアル](rewrite.md)：代入から構築した規則を項の任意の位置に適用する。"
 
@@ -6067,6 +6080,42 @@ msgstr "[utlc/nbe の設計](../../design/utlc/nbe.md)：意味領域と健全�
 #: manual/tutorial/utlc/nbe.md:203
 msgid "[stlc tutorial](../stlc.md) for typed, eta-long NbE."
 msgstr "[stlc チュートリアル](../stlc.md)：型付きの η 長形式 NbE。"
+
+#~ msgid "The code needs the MoonBit toolchain 0.10.20 or later (`moonc` ≥ 0.10.20) and builds on all targets (`wasm-gc`, `wasm`, `js`, `native`). The library has no Luna Flow dependencies; `moonbitlang/quickcheck` is used by its tests only."
+#~ msgstr "コードには MoonBit ツールチェーン 0.10.20 以降（`moonc` ≥ 0.10.20）が必要であり、すべてのターゲット（`wasm-gc`、`wasm`、`js`、`native`）でビルドできる。このライブラリは Luna Flow の他のパッケージに依存しない。`moonbitlang/quickcheck` はテストでのみ使われる。"
+
+#~ msgid "`Context::extend`, `Telescope::extend` (`core`) and `Signature::extend`, `TypeContext::extend` (`stlc`): use `extend_with`. `extend` is a reserved word since MoonBit 0.10; the old names remain as deprecated aliases."
+#~ msgstr "`Context::extend`、`Telescope::extend`（`core`）と `Signature::extend`、`TypeContext::extend`（`stlc`）：`extend_with` を使うこと。`extend` は MoonBit 0.10 から予約語であり、古い名前は非推奨の別名として残っている。"
+
+#~ msgid "`build_typed_plan` now performs the bidirectional checking rules while recording a private `TypedPlan`. Values and variables record their inferred type; lambdas record their expected arrow and checked body; each application records its domain and checked operand. The redex rule records a strict let: first evaluate the inferred argument, bind the renamed parameter, then run the plan for the body joined with the trailing arguments. The public syntax, `check` and `infer` APIs are unchanged. Evaluation and closure application execute these plans and never call `check` or `infer`."
+#~ msgstr "`build_typed_plan` は双方向検査規則を実行しながら、非公開の `TypedPlan` を記録する。値と変数は推論された型を、lambda は期待する矢印型と検査済みの本体を、各適用は定義域と検査済みの引数を記録する。redex 規則は厳格な let を記録する。まず推論済みの引数を評価し、改名したパラメータを束縛して、本体と後続引数を結合した計画を実行する。公開構文と `check`・`infer` API は変わらない。評価とクロージャ適用は計画を実行し、`check` や `infer` を呼ばない。"
+
+#~ msgid "**Error correspondence.** Erase the plan returned by each control to its type (for inference) or successful check (for checking). `PlanHead`, `PlanArgument` and `PlanCompare` perform the same head inference, argument check and type comparison prescribed by the bidirectional rules. `PlanRedexFirst` renames before inferring the first argument, calls `redex_finish` only after it succeeds, and continues the remaining spine in the original inference/checking mode. `PlanBindBody` and `PlanRedexRest` only assemble successful plans; neither can fail. Induction over machine transitions therefore gives the same acceptance and first `TypeError` as the original checker. Public `check` and `normalize_eta_long` now start this same machine in the same checking mode (#32), so their typing acceptance and first error have one implementation. The frozen baseline remains available for compatibility comparisons."
+#~ msgstr "**エラーの対応。** 各制御が返す計画を、その型（推論時）または検査成功（検査時）に消去する。`PlanHead`、`PlanArgument`、`PlanCompare` は双方向規則が定める頭部推論、引数検査、型比較を行う。`PlanRedexFirst` は最初の引数の推論前に改名し、成功した後だけ `redex_finish` を呼び、元の推論・検査モードで残りのスパインを処理する。`PlanBindBody` と `PlanRedexRest` は成功した計画を組み立てるだけで、失敗しない。機械の遷移に関する帰納法により、元の検査器と同じ受理条件および最初の `TypeError` が得られる。公開 `check` と `normalize_eta_long` は同じ機械を同じ検査モードで起動する（#32）ため、型の受理条件と最初のエラーは一つの実装に従う。固定した基準実装は互換性比較に使える。"
+
+#~ msgid "**Semantic correspondence.** A planned application evaluates its function, then its operand, then applies the value. A planned redex implements $(\\lambda x.b)\\,a_1\\,a_2\\cdots a_n$ by evaluating $a_1$ and continuing $b\\,a_2\\cdots a_n$ under its value. The existing capture-avoidance step renames $x$ away from the free variables of every trailing argument; adding that binding therefore leaves their meanings unchanged (environment weakening). Induction on the successful typing derivation relates the plan to the source term in the same STLC semantic domain. Readback is unchanged. Environment entries retain both the internal lookup name and its source name: internal capture-avoidance names must not occupy additional output binder candidates. Source names are already in the initial avoidance set. These are structural arguments, not machine-checked proofs."
+#~ msgstr "**意味の対応。** 計画の適用は関数、引数の順に評価し、得た値を適用する。計画の redex は $a_1$ を評価し、その値を束縛した環境で $b\\,a_2\\cdots a_n$ を続けることで $(\\lambda x.b)\\,a_1\\,a_2\\cdots a_n$ を実装する。既存の捕獲回避手順は $x$ を各後続引数の自由変数と異なる名前にするため、その束縛を加えても引数の意味は変わらない（環境の弱化）。成功した型導出に関する帰納法により、計画と元の項を同じ STLC 意味領域で対応付ける。読み戻しは変わらない。環境要素は内部検索名と元の名前の両方を保持する。内部の捕獲回避名が、出力の束縛子候補を余分に占有してはならない。元の名前は初期回避集合に含まれる。これは構造的な議論であり、機械検証済みの証明ではない。"
+
+#~ msgid "**Cost and limits.** Each successful typing visit creates a constant number of plan nodes; $p$ such visits add $O(p)$ plan storage and $O(d)$ pending frames at traversal depth $d$. Public `infer` and `check` also build a plan and discard it, adding $O(p)$ temporary plan storage compared with the former checker. This allocation is the explicit tradeoff for one rule implementation (#32); no allocation-free checking mode is provided. The retained plan can live as long as a closure. Evaluation traverses plans without the repeated type-inference suffixes. For the nested identity-redex regression with fixed signature and empty initial context, checking, plan construction and evaluation take $O(n)$ work and $O(n)$ heap storage. This is not a linear-time bound for arbitrary STLC normalization: reduction can duplicate work and normal forms can grow; context lookup, branch-prefix copies, type equality, spine copying and name analysis retain their existing costs. In particular, capture avoidance may scan trailing arguments at multiple redexes, and name collection for closure readback is unchanged."
+#~ msgstr "**コストと限界。** 成功した各型付け訪問は定数個の計画ノードを作る。$p$ 回の訪問に対して計画の追加領域は $O(p)$、走査深度 $d$ に対して保留フレームは $O(d)$ である。公開 `infer` と `check` も計画を構築して破棄するため、以前の検査器と比べて $O(p)$ の一時的な計画領域が加わる。この割り当ては規則実装を統一する明示的なトレードオフである（#32）。計画を割り当てない検査モードは提供しない。保持した計画はクロージャと同じ期間生存し得る。評価は計画を走査し、接尾部分の型推論を繰り返さない。固定されたシグネチャと空の初期コンテキストによる入れ子の恒等 redex 回帰では、検査・計画構築・評価の仕事量とヒープ領域は $O(n)$ である。これは任意の STLC 正規化の線形時間上限ではない。簡約は仕事を複製し、正規形は増大し得る。コンテキスト検索、分岐の接頭部分コピー、型の等価比較、スパインコピー、名前解析の既存コストは残る。特に捕獲回避は複数の redex で後続引数を走査し得る。クロージャの読み戻しでの名前収集も変わらない。"
+
+#~ msgid "`apply` computes the free variables of every replacement once. At each binder it removes one entry from the substitution and looks for entries whose replacement has the binder free; only if there is one does it compute the free variables of the body (see the capture test below). So a term of size $n$ costs $O(n \\cdot |\\sigma|)$ besides the free variables of the replacements, and each binder that is a candidate for capture adds one traversal of its body, each renamed binder one more. `then` costs one `apply` and one `set` per entry of `self`, so $O(k^2)$ entry copies for $k$ entries besides the applications."
+#~ msgstr "`apply` はすべての置き換え項の自由変数を一度だけ計算する。各束縛子で代入から 1 つのエントリを取り除き、置き換え項にその束縛子が自由に現れるエントリを探す。そのようなエントリがあるときに限り本体の自由変数を計算する（後述の捕獲判定を参照）。したがって、サイズ $n$ の項のコストは、置き換え項の自由変数を除き $O(n \\cdot |\\sigma|)$ であり、捕獲の候補となる束縛子ごとに本体の走査が一回、名前替えされる束縛子ごとにさらに一回加わる。`then` のコストは `self` のエントリごとに `apply` 一回と `set` 一回であり、$k$ 個のエントリに対して適用とは別に $O(k^2)$ 回のエントリのコピーとなる。"
+
+#~ msgid "with $\\sigma' = \\sigma \\setminus x$ and $x'$ as in the definition. By the rebuild lemma the loop computes exactly $t\\sigma$, the same term and the same fresh names as the recursion, using a constant amount of host stack; the analyses it calls ($\\mathrm{FV}$, $\\mathrm{names}$ and the checked bound renaming) are stack-safe as well. On `Term[T]`, `Value` and the variables outside the domain are returned as they are instead of being rebuilt, which gives an equal term."
+#~ msgstr "ここで $\\sigma' = \\sigma \\setminus x$ であり、$x'$ は定義のとおりである。再構築補題により、このループは一定量のホストスタックだけを使って、再帰とまったく同じ項、同じ新しい名前をもつ $t\\sigma$ を計算する。呼び出す解析（$\\mathrm{FV}$、$\\mathrm{names}$、検査付きの束縛名替え）もスタック安全である。`Term[T]` では、`Value` と定義域の外の変数は再構築されずそのまま返され、等しい項が得られる。"
+
+#~ msgid "where $C = \\{z \\in \\operatorname{dom}\\sigma' \\mid x \\in \\mathrm{FV}(\\sigma'(z))\\}$ is the set of *candidates*. The sets $\\mathrm{FV}(\\sigma(z))$ are computed once per call, and since $\\sigma' \\subseteq \\sigma$ as a set of entries they serve every binder. If $C = \\varnothing$ the condition is false without looking at $t$; otherwise $\\mathrm{FV}(t)$ is computed once. The boolean is the same, so the result is too, but a chain of $n$ binders none of which can capture now costs $O(n)$ instead of $O(n^2)$."
+#~ msgstr "ここで $C = \\{z \\in \\operatorname{dom}\\sigma' \\mid x \\in \\mathrm{FV}(\\sigma'(z))\\}$ は*候補*の集合である。集合 $\\mathrm{FV}(\\sigma(z))$ は呼び出しごとに一度だけ計算され、$\\sigma' \\subseteq \\sigma$（エントリの集合として）なので、すべての束縛子で使える。$C = \\varnothing$ なら、$t$ を見ずに条件は偽である。そうでなければ $\\mathrm{FV}(t)$ を一度だけ計算する。真偽値は同じなので結果も同じだが、捕獲が起こりえない $n$ 個の束縛子の連鎖のコストは、$O(n^2)$ ではなく $O(n)$ になる。"
+
+#~ msgid "The tests in `src/substitution/stack_safety_test.mbt` run substitution, freshening at the outermost binder, deep replacements, composition and the generic substitution on terms nested 100 000 levels deep, on every backend."
+#~ msgstr "`src/substitution/stack_safety_test.mbt` のテストは、すべてのバックエンドで、100 000 段入れ子になった項に対して、代入、最外の束縛子での新しい名前付け、深い置き換え項、合成、ジェネリックな代入を実行する。"
+
+#~ msgid "Stack safety is in the nesting depth, not in the cost: a chain of $n$ binders every one of which is renamed still costs $O(n^2)$, because each renaming traverses the body below it."
+#~ msgstr "スタック安全性が保証するのは入れ子の深さに対してであり、コストではない：$n$ 個の束縛子の連鎖でそのすべてが名前替えされる場合、各名前替えがその下の本体を走査するので、コストは依然 $O(n^2)$ である。"
+
+#~ msgid "**Reducing unvalidated terms.** `reduce_once` and `substitute_bound` do not detect unbound indices. Call `validate` first on input you did not build with `from_named`."
+#~ msgstr "**検証していない項を簡約する。** `reduce_once` と `substitute_bound` は束縛されていないインデックスを検出しない。`from_named` で構築したのではない入力には、まず `validate` を呼ぶこと。"
 
 #~ msgid "(`CheckControl` and `CheckFrame` in the code). $\\textsc{Lam}$ and the flattening of a spine are tail calls. $\\textsc{Sub}$ pushes $\\mathsf{cmp}(\\tau)$ and infers; $\\textsc{App}$ pushes $\\mathsf{head}(\\Gamma, \\vec a)$ and infers $h$, and the inferred type $\\tau_1 \\to \\cdots$ meeting $\\mathsf{head}$ checks $a_1$ against $\\tau_1$ under $\\mathsf{arg}(\\Gamma, \\vec a, 1, \\tau_2 \\to \\cdots)$, and so on; $\\textsc{Redex}$ and $\\textsc{Redex}^{\\Leftarrow}$ rename the parameter apart, push $\\mathsf{redex}(\\Gamma, x', b\\{x \\mapsto x'\\}, \\vec a, m)$ and infer $a_1$; the type $\\sigma$ meeting that frame flattens $b\\{x \\mapsto x'\\}\\,a_2 \\cdots a_n$ and continues with $\\mathsf{inf}^{*}$ or $\\mathsf{chk}^{*}$ under $\\Gamma, x'{:}\\sigma$. Typed evaluation runs a private typed plan rather than reconstructing types from source terms. Its controls evaluate a plan, apply a semantic value, or return a value; its frames wait for a function, an operand, or a strict-let argument. Applying a closure and entering a strict-let body are tail calls. Readback retains controls for $\\downarrow^\\tau$, for $\\mathrm{quote}$ and for returning a term, and frames for a binder, an argument still to read back, and a function waiting for its argument."
 #~ msgstr "（コード中の `CheckControl` と `CheckFrame`）。$\\textsc{Lam}$ とスパインの平坦化は末尾呼び出しである。$\\textsc{Sub}$ は $\\mathsf{cmp}(\\tau)$ をプッシュして推論する。$\\textsc{App}$ は $\\mathsf{head}(\\Gamma, \\vec a)$ をプッシュして $h$ を推論し、得られた型 $\\tau_1 \\to \\cdots$ が $\\mathsf{head}$ に合うとき、$\\mathsf{arg}(\\Gamma, \\vec a, 1, \\tau_2 \\to \\cdots)$ の下で $a_1$ を $\\tau_1$ に対して検査し、以降も同様に進める。$\\textsc{Redex}$ と $\\textsc{Redex}^{\\Leftarrow}$ はパラメータを別名にし、$\\mathsf{redex}(\\Gamma, x', b\\{x \\mapsto x'\\}, \\vec a, m)$ をプッシュして $a_1$ を推論する。そのフレームに合う型 $\\sigma$ を得たら、$b\\{x \\mapsto x'\\}\\,a_2 \\cdots a_n$ を平坦化し、$\\Gamma, x'{:}\\sigma$ の下で $\\mathsf{inf}^{*}$ または $\\mathsf{chk}^{*}$ を続ける。型付き評価は元の項から型を再構築せず、非公開の型付き計画を実行する。制御は計画を評価する、意味値を適用する、値を返す操作を表し、フレームは関数、引数、厳格な let の引数を待つ。クロージャ適用と厳格な let の本体への移行は末尾呼び出しである。読み戻しには $\\downarrow^\\tau$、$\\mathrm{quote}$、項を返す制御と、束縛子、読み戻し待ちの引数、引数を待つ関数のフレームが残る。"

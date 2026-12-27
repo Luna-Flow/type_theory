@@ -316,15 +316,14 @@ while `apply` freshens it only when an inserted variable would be captured.
 
 ### Cost
 
-`apply` computes the free variables of every replacement once. At each
-binder it removes one entry from the substitution and looks for entries
-whose replacement has the binder free; only if there is one does it compute
-the free variables of the body (see the capture test below). So a term of
-size $n$ costs $O(n \cdot |\sigma|)$ besides the free variables of the
-replacements, and each binder that is a candidate for capture adds one
-traversal of its body, each renamed binder one more. `then` costs one
-`apply` and one `set` per entry of `self`, so $O(k^2)$ entry copies for $k$
-entries besides the applications.
+`apply` looks up a single source directly and indexes larger domains by
+name. It computes replacement free variables at most once per call, only
+when a binder needs them. A possible capture triggers one analysis of
+the body, including its nested binders. The work also depends on the cost
+of merging name sets, checking candidate sources and finding fresh names.
+`then` reuses the second substitution's lookup tables across the first
+substitution's replacements. It builds the result in insertion order,
+appending only the entries whose keys are absent from the first domain.
 
 ### Generic substitution
 
@@ -341,7 +340,7 @@ as host recursion it overflows the js, wasm and wasm-gc stacks on terms
 nested a few thousand levels deep.
 
 **Choice.** `Substitution::apply` and `GenericSubstitution::apply_once` are
-one private loop, `substitute`, over the view of the generic substitution
+one private loop, `Scope::apply`, over the view of the generic substitution
 above. It is an instance of the rebuild scheme of the
 [syntax design](syntax.md) with the context $c = \sigma$ and
 
@@ -353,13 +352,13 @@ $$
 \end{cases}
 $$
 
-with $\sigma' = \sigma \setminus x$ and $x'$ as in the definition. By the
-rebuild lemma the loop computes exactly $t\sigma$, the same term and the
-same fresh names as the recursion, using a constant amount of host stack;
-the analyses it calls ($\mathrm{FV}$, $\mathrm{names}$ and the checked bound
-renaming) are stack-safe as well. On `Term[T]`, `Value` and the variables
-outside the domain are returned as they are instead of being rebuilt, which
-gives an equal term.
+with $\sigma' = \sigma \setminus x$ and $x'$ as in the definition. The
+loop carries the bound renamings in scope and applies them to original
+variable occurrences as it rebuilds the term. Each binder hides any outer
+renaming of its own name. Leaving it restores that renaming and any hidden
+substitution entry. Fresh names avoid the active domain. Returning inserted
+replacements directly keeps them outside pending renamings. The work stacks
+keep the host stack depth constant.
 
 **The capture test.** The condition $x \in R_{\sigma'}(\mathrm{FV}(t))$ is
 decided in a cheaper order. Unfolding $R$,
@@ -372,16 +371,22 @@ x \in R_{\sigma'}(\mathrm{FV}(t))
 $$
 
 where $C = \{z \in \operatorname{dom}\sigma' \mid x \in \mathrm{FV}(\sigma'(z))\}$
-is the set of *candidates*. The sets $\mathrm{FV}(\sigma(z))$ are computed
-once per call, and since $\sigma' \subseteq \sigma$ as a set of entries they
-serve every binder. If $C = \varnothing$ the condition is false without
-looking at $t$; otherwise $\mathrm{FV}(t)$ is computed once. The boolean is
-the same, so the result is too, but a chain of $n$ binders none of which
-can capture now costs $O(n)$ instead of $O(n^2)$.
+is the set of *candidates*. For multiple entries a reverse index maps
+each free replacement name to its sources. Only active sources count.
+Outer renamings leave membership of active sources in the free set
+unchanged because their old names are shadowed and their new names are
+fresh for the domain.
 
-The tests in `src/substitution/stack_safety_test.mbt` run substitution,
-freshening at the outermost binder, deep replacements, composition and the
-generic substitution on terms nested 100 000 levels deep, on every backend.
+The analysis records free names and binder names separately for each
+nested body. Visiting siblings right to left and saving each summary on
+exit produces a stack in the order needed by the main traversal. To choose
+a fresh name, apply the outer renamings to the free names, then include all
+binder names and the active substitution's support. This recovers exactly
+the set used after an explicit alpha-renaming, even when a name occurs both
+free and as a nested binder.
+
+`src/substitution/stack_safety_test.mbt` covers 100,000 nested levels,
+including a chain in which every binder must be renamed.
 
 ## Alternatives rejected
 
@@ -405,8 +410,8 @@ generic substitution on terms nested 100 000 levels deep, on every backend.
   substitutions by applying them in turn.
 - Results are equal to the textbook definition only up to $=_\alpha$; use
   `@syntax.alpha_equal` to compare them.
-- Stack safety is in the nesting depth, not in the cost: a chain of $n$
-  binders every one of which is renamed still costs $O(n^2)$, because each
-  renaming traverses the body below it.
+- Repeated captures share body analyses. Large sets of candidate sources,
+  active renamings or occupied suffixes can still make substitution
+  superlinear.
 - Values are never entered, so a `Value` payload that contains variables is
   not substituted into.

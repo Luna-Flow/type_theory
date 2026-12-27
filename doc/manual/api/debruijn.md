@@ -242,7 +242,8 @@ pub fn[T] instantiate(DbTerm[T], DbTerm[T]) -> Result[DbTerm[T], ScopeError]
 `instantiate(body, arg)` computes
 $\uparrow^{-1}_0\big([0 \mapsto \uparrow^{1}_0 arg]\,body\big)$, the result
 of the beta step $(\lambda.\,body)\,arg$. On well-scoped input it never
-returns an error.
+returns an error. Repeated occurrences at the same binder depth can share
+the same shifted argument. Treat application arrays as immutable.
 
 ```moonbit
 test "instantiate a binder body" {

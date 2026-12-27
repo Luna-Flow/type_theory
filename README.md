@@ -10,11 +10,21 @@ evaluation.
 ## Install
 
 ```bash
-moon add Luna-Flow/type_theory@0.4.1
+moon add Luna-Flow/type_theory@0.4.2
 ```
 
-Requires MoonBit `moonc` 0.10.20 or later (verified with `moon 0.1.20261104` and `moonc v0.10.20`; older 0.10 compilers ignore `#derive`). All targets are supported (`wasm-gc`,
-`wasm`, `js`, `native`).
+Use the current MoonBit toolchain. Version 0.4.2 was tested with
+`moon 0.1.20261218` and `moonc v1.0.0-rc3` on `wasm-gc`, `wasm`, `js` and
+`native`. The library, tests and benchmarks use the bundled MoonBit core
+library and require no third-party Mooncakes modules.
+
+## What's new in 0.4.2
+
+Type checking now consumes consecutive applications without copying the
+remaining arguments. Substitution reuses binder analyses, and De Bruijn
+instantiation shares repeated arguments at the same depth. The public API
+is unchanged. See the [release notes](CHANGELOG.md#042---2026-12-27) for
+benchmark inputs and results.
 
 ## Example
 
@@ -77,12 +87,16 @@ package. Audited invariants and known issues are listed in
 
 ```bash
 moon fmt
-moon check --target all
+moon check --target all --deny-warn
 ./run_test.sh
 moon info
+moon bench --release --target wasm-gc --no-parallelize
 ```
 
-`./ready_to_pr.sh` runs all of these. See [CONTRIBUTING.md](CONTRIBUTING.md).
+`./ready_to_pr.sh` runs the formatting, checks, tests and interface generation.
+Run the benchmarks separately to measure substitution, De Bruijn reduction
+and STLC typing and normalization. Compare the same backend and toolchain
+on the same machine. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

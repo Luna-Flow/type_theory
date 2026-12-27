@@ -17,7 +17,7 @@ you know from [syntax](syntax.md) applies.
 ## Quick start
 
 ```bash
-moon add Luna-Flow/type_theory@0.4.1
+moon add Luna-Flow/type_theory@0.4.2
 ```
 
 ```moonbit nocheck
@@ -250,6 +250,10 @@ test "operational normalization" {
 
 For a full trace, check the term and call `@eval.trace` with
 `@lambda.beta_eta_rule` yourself.
+
+If you need an eta-long form, call `normalize_eta_long` directly. It checks
+the term while recording the instructions for evaluation. A separate
+call to `check` would repeat that typing work.
 
 ### Use the substrate on typed terms
 

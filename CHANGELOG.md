@@ -4,6 +4,51 @@ All notable changes to `Luna-Flow/type_theory` are recorded here.
 
 ## Unreleased
 
+## 0.4.2 - 2026-12-27
+
+Version 0.4.2 speeds up type checking, normalization and substitution.
+The public API is unchanged. As before, treat application argument arrays
+as immutable because multiple terms can share them.
+
+### Performance
+
+- Named and generic substitution share binder analyses and apply bound
+  renamings during reconstruction. Binder-free terms skip replacement analysis.
+  Composition reuses lookup tables and builds the result in one pass.
+- De Bruijn instantiation opens a binder in one body traversal. Repeated
+  occurrences at the same depth share the shifted argument.
+- STLC checks application arguments in their original scopes and consumes
+  spines without copying suffixes. Only typed normalization records an
+  execution plan. Typing and normalization retain their first-error order.
+
+### Benchmarks
+
+Ten release-mode benchmarks cover the four MoonBit backends. The table
+shows selected `wasm-gc` results on Windows x64 with an AMD Ryzen 9 9950X,
+`moon 0.1.20261218` and `moonc v1.0.0-rc3`. Each time is the median of
+three runs of the same benchmark on each version.
+
+| Operation | 0.4.1 | 0.4.2 |
+| --- | ---: | ---: |
+| Check 4,096 arguments to a neutral function | 116.51 µs | 51.66 µs |
+| Substitute 512 variables in one application | 153.77 µs | 19.59 µs |
+| Substitute under 256 capturing binders | 4.33 ms | 56.93 µs |
+| Infer 1,024 consecutive redexes on one spine | 3.79 ms | 21.37 µs |
+
+Run `moon bench --release --target wasm-gc --no-parallelize` to measure
+these cases. Results depend on term shape, hardware and backend.
+
+### Compatibility and maintenance
+
+- Updated collection and comparison calls for the bundled MoonBit core.
+  Existing comparison aliases remain available. The module has no external
+  Mooncakes dependencies.
+- Updated the CI and package publishing workflows to `actions/checkout@v7`.
+- Updated installation examples, manual translations and the guidance on
+  shared terms, argument scopes and type checking.
+- Added regression tests for capture, shadowing, overlapping substitutions,
+  index overflow and 100,000-level inputs.
+
 ## 0.4.1 - 2026-11-12
 
 ### Changed

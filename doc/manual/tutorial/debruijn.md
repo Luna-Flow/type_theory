@@ -16,7 +16,7 @@ nameless input, and converts results back to names for display.
 ## Quick start
 
 ```bash
-moon add Luna-Flow/type_theory@0.4.1
+moon add Luna-Flow/type_theory@0.4.2
 ```
 
 ```moonbit nocheck
@@ -177,9 +177,9 @@ normal forms (up to the shape of application spines).
 - **Counting indices from the outside.** `Bound(0)` is the *innermost*
   binder. $\lambda x.\,\lambda y.\,x$ is `Bind(Bind(Bound(1)))`, not
   `Bound(0)`.
-- **Reducing unvalidated terms.** `reduce_once` and `substitute_bound` do not
-  detect unbound indices. Call `validate` first on input you did not build
-  with `from_named`.
+- **Scope checks.** `reduce_once` and `normalize` validate their input.
+  `instantiate` and `substitute_bound` accept open terms, so use `validate`
+  when you need a closed result.
 - **Expecting binder names to survive.** `to_named(from_named(t))` is
   alpha-equivalent to `t`, but binder names are regenerated.
 - **Spines.** `Apply(f, [a, b])` and `Apply(Apply(f, [a]), [b])` mean the same

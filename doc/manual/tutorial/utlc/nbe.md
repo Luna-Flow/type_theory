@@ -16,7 +16,7 @@ counter, and compare results with the small-step reducer.
 ## Quick start
 
 ```bash
-moon add Luna-Flow/type_theory@0.4.1
+moon add Luna-Flow/type_theory@0.4.2
 ```
 
 ```moonbit nocheck

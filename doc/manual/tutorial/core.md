@@ -18,7 +18,7 @@ the end you can give your own syntax a name type that the rest of
 Add the module and import the package:
 
 ```bash
-moon add Luna-Flow/type_theory@0.4.1
+moon add Luna-Flow/type_theory@0.4.2
 ```
 
 ```moonbit nocheck
@@ -56,7 +56,7 @@ test "choose several distinct parameter names" {
   let params : Array[String] = []
   for _ in 0..<3 {
     let p = @core.fresh_name(@core.Name::new("x"), used)
-    used = used.add(p)
+    used = used.insert(p)
     params.push(p.text())
   }
   inspect(params.join(", "), content="x_1, x_2, x_3")
@@ -180,8 +180,8 @@ helpers `all_names` and `generic_all_names` compute this set.
   not `==`. Compare their action on the names you care about instead.
 - **Mutating a context.** There is nothing to mutate: `extend_with` returns a
   new value. Forgetting to use the result is the usual mistake.
-- **Old method names.** `Context::extend`, `Telescope::extend` and the
-  `extend` forms in `stlc` are deprecated aliases; use `extend_with`.
+- **Old method names.** Version 0.4.0 removed the `extend` aliases in
+  `core` and `stlc`. Use `extend_with`.
 - **Long contexts.** Every `extend_with` copies the array. Building a context
   of $n$ names one by one costs $O(n^2)$; use `Context::from_array` when you
   have all names at once.
